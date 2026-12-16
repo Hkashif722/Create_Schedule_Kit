@@ -46,13 +46,13 @@ private extension LiveQuizRowView {
                 Text(slot.kind.learnerTitle)
                     .font(.system(size: 16, weight: .semibold))
                     .foregroundStyle(.primary)
-                Text(subtitle)
+                Text(slot.subtitle)
                     .font(.system(size: 14))
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            if let scoreText {
+            if let scoreText = slot.scoreText {
                 Text(scoreText)
                     .font(.system(size: 14, weight: .bold))
                     .foregroundStyle(.blue)
@@ -109,27 +109,6 @@ private extension LiveQuizRowView {
         case .inProgress: return ("play.circle.fill", .orange)
         case .submitted:  return ("checkmark.circle.fill", .green)
         }
-    }
-
-    var subtitle: String {
-        switch status {
-        case .ineligible(let reason):
-            return reason
-        case .notStarted:
-            return "Start quiz"
-        case .inProgress(let remaining):
-            guard let remaining else { return "Resume quiz" }
-            // window/timer ran out with the attempt still open. opening it just submits
-            if remaining <= 0 { return "Time's up · Submit quiz" }
-            return "Resume quiz · \(DM.Countdown.clockText(remaining)) left"
-        case .submitted:
-            return "View result"
-        }
-    }
-
-    var scoreText: String? {
-        guard case .submitted(let score?) = status else { return nil }
-        return "\(score.percentage.marksText)%"
     }
 }
 

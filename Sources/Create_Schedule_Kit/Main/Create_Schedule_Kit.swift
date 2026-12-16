@@ -34,4 +34,14 @@ public struct Create_Schedule_Kit: Sendable {
     @MainActor public func liveQuiz(router: AnyRouter, scheduleID: Int) -> some View {
         LiveQuizSectionView(router: router, scheduleID: scheduleID)
     }
+
+    @MainActor public func liveQuiz<Content: View>(
+        router: AnyRouter,
+        scheduleID: Int,
+        @ViewBuilder content: @escaping (_ items: [LiveQuizItem], _ onTap: @escaping (LiveQuizItem.ID) -> Void) -> Content
+    ) -> some View {
+        LiveQuizSectionView(router: router, scheduleID: scheduleID) { viewModel in
+            content(viewModel.items, viewModel.didTapItem(id:))
+        }
+    }
 }

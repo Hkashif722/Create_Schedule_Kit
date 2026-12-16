@@ -597,6 +597,40 @@ import Testing
         #expect(try decode(DM.AttemptResult.self, json).outcome == .passed)
     }
 
+    // MARK: - Host rows
+
+    @Test func hostItemsCarryTheRowTextAndStatus() {
+        func item(_ state: DM.AttemptState, eligible: Bool = true, reason: String? = nil,
+                  remaining: Int? = nil, score: DM.Score? = nil) -> LiveQuizItem {
+            LiveQuizItem(slot: .init(kind: .pre, card: .init(
+                quizId: 1, quizTypeId: 1, title: "Pre check", instructions: nil, totalQuestions: 2, totalMarks: 2,
+                passPercentage: 50, durationMinutes: 10, isEligible: eligible, ineligibleReason: reason,
+                state: state, attemptId: 9, attemptsRemaining: 1, remainingSeconds: remaining, score: score
+            )))
+        }
+
+        let locked = item(.notStarted, eligible: false, reason: "The pre quiz opens at 2026-12-15 02:30 PM.")
+        #expect(locked.title == "Pre Quiz")
+        #expect(locked.status == .locked)
+        #expect(locked.subtitle == "The pre quiz opens at 2026-12-15 02:30 PM.")
+        #expect(locked.scoreText == nil)
+
+        #expect(item(.notStarted).status == .ready)
+        #expect(item(.notStarted).subtitle == "Start quiz")
+
+        #expect(item(.inProgress, remaining: 576).status == .inProgress)
+        #expect(item(.inProgress, remaining: 576).subtitle == "Resume quiz · 09:36 left")
+        #expect(item(.inProgress, remaining: 0).subtitle == "Time's up · Submit quiz")
+
+        let score = DM.Score(totalMarks: 2, obtainedMarks: 2, percentage: 100, isPassed: true,
+                             correctCount: 2, wrongCount: 0, unansweredCount: 0)
+        let taken = item(.submitted, eligible: false, score: score)
+        #expect(taken.status == .submitted)
+        #expect(taken.subtitle == "View result")
+        #expect(taken.scoreText == "100%")
+        #expect(item(.submitted).scoreText == nil)
+    }
+
     // MARK: - Save queue
 
     @Test func saveQueueRunsOneAtATimeInOrder() async {

@@ -11,12 +11,18 @@ import SwiftUI
 import SwiftfulRouting
 import SwiftUIUtilities
 
-struct LiveQuizSectionView: View {
+struct LiveQuizSectionView<Content: View>: View {
 
     @StateObject private var viewModel: LearnerScheduleQuizViewModel
     @Environment(\.scenePhase) private var scenePhase
+    private let content: (LearnerScheduleQuizViewModel) -> Content
 
-    init(router: AnyRouter, scheduleID: Int) {
+    init(
+        router: AnyRouter,
+        scheduleID: Int,
+        @ViewBuilder content: @escaping (LearnerScheduleQuizViewModel) -> Content
+    ) {
+        self.content = content
         _viewModel = StateObject(
             wrappedValue: LearnerScheduleQuizViewModel(router: router, scheduleID: scheduleID)
         )
@@ -25,9 +31,7 @@ struct LiveQuizSectionView: View {
     var body: some View {
         // container stays even when empty, so onAppear still fires
         VStack(alignment: .leading, spacing: 0) {
-            if !viewModel.slots.isEmpty {
-                rows
-            }
+            content(viewModel)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .onAppear { viewModel.onAppear() }
@@ -37,22 +41,13 @@ struct LiveQuizSectionView: View {
     }
 }
 
-// MARK: - Sub-views
-private extension LiveQuizSectionView {
+// MARK: - Kit Rows
+extension LiveQuizSectionView where Content == LiveQuizRowsView {
 
-    var rows: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text("Live Quiz")
-                .font(.system(size: 17, weight: .bold))
-                .foregroundStyle(.primary)
-                .accessibilityAddTraits(.isHeader)
-            ForEach(viewModel.slots) { slot in
-                LiveQuizRowView(slot: slot, isChecking: viewModel.checkingKind == slot.kind) {
-                    viewModel.didTapSlot(slot)
-                }
-            }
+    init(router: AnyRouter, scheduleID: Int) {
+        self.init(router: router, scheduleID: scheduleID) { viewModel in
+            LiveQuizRowsView(slots: viewModel.slots, checkingKind: viewModel.checkingKind, onTap: viewModel.didTapSlot)
         }
-        .padding(.top, 12)
     }
 }
 

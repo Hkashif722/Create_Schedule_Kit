@@ -72,6 +72,19 @@ extension LearnerScheduleQuizViewModel {
     }
 }
 
+// MARK: - Host Rows
+extension LearnerScheduleQuizViewModel {
+
+    var items: [LiveQuizItem] {
+        slots.map { LiveQuizItem(slot: $0, isChecking: checkingKind == $0.kind) }
+    }
+
+    func didTapItem(id: LiveQuizItem.ID) {
+        guard let slot = slots.first(where: { $0.id == id }) else { return }
+        didTapSlot(slot)
+    }
+}
+
 // MARK: - Actions
 extension LearnerScheduleQuizViewModel {
 
