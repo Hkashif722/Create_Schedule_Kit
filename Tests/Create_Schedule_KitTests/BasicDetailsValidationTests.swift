@@ -176,6 +176,29 @@ import Testing
     }
 
     @MainActor
+    @Test func goToMeetingIsNotOffered() {
+        #expect(viewModel(completeOfflineDraft()).webinarOptions == [.zoom, .teams, .googleMeet])
+    }
+
+    @MainActor
+    @Test func aStartedSessionLocksItsDatesButCanStillBeSaved() {
+        let draft = completeOfflineDraft()
+        draft.hasStarted = true
+
+        let model = viewModel(draft, isEditMode: true)
+        #expect(model.datesEnabled == false)
+        #expect(model.endAndRegEnabled == false)
+        #expect(model.canContinue)
+    }
+
+    @MainActor
+    @Test func anUpcomingSessionKeepsItsDatesEditable() {
+        let model = viewModel(completeOfflineDraft(), isEditMode: true)
+        #expect(model.datesEnabled)
+        #expect(model.endAndRegEnabled)
+    }
+
+    @MainActor
     @Test func tappingNextOnACompleteFormContinues() {
         var didContinue = false
 

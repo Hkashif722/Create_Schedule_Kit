@@ -27,13 +27,12 @@ enum AttendanceQRDataModel {
     /// `userEmail` arrives AES-encrypted. It is decrypted for the confirmation popup only
     /// and never posted anywhere.
     struct ProfileQRPayload: Decodable, Equatable {
-        let id: String?
+        // QR also has `Id`, Int or String depending on who made it. nobody reads it, dont decode it
         let userId: String
         let userName: String?
         let userEmail: String?
 
         enum CodingKeys: String, CodingKey {
-            case id = "Id"
             case userId = "UserId"
             case userName = "UserName"
             case userEmail = "UserEmail"

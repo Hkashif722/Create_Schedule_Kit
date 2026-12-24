@@ -22,13 +22,18 @@ import NetworkService
     /// profile fields raw, and the server encrypts two of them: `UserId` and `UserEmail`
     /// arrive AES-encrypted, `Id` and `UserName` are plain.
     private static let profileQRJSON = """
-    {"Id":"11998","UserId":"INISu97c5utzCRj1Jkpsiw==","UserName":"Sunny Rasal","UserEmail":"ENC_EMAIL=="}
+    {"Id":11998,"UserId":"INISu97c5utzCRj1Jkpsiw==","UserName":"Sunny Rasal","UserEmail":"ENC_EMAIL=="}
     """
 
-    @Test func aProfileQRDecodesItsFourKeys() throws {
+    @Test(arguments: [#""11998""#, "11998", "null"])
+    func theIdTypeNeverBlocksAScan(_ id: String) throws {
+        let payload = try #require(QR.ProfileQRPayload.decode(#"{"Id":\#(id),"UserId":"sunny"}"#))
+        #expect(payload.userId == "sunny")
+    }
+
+    @Test func aProfileQRDecodesTheLearner() throws {
         let payload = try #require(QR.ProfileQRPayload.decode(Self.profileQRJSON))
 
-        #expect(payload.id == "11998")
         #expect(payload.userId == "INISu97c5utzCRj1Jkpsiw==")
         #expect(payload.userName == "Sunny Rasal")
         #expect(payload.userEmail == "ENC_EMAIL==")

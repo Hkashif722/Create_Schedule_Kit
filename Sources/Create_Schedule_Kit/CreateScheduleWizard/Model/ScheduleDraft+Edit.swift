@@ -69,6 +69,8 @@ extension ScheduleDraft {
         registrationEndDate = Self.parseAPIDate(details.registrationEndDate)
         startTime = details.startTime.map(Self.canonicalTime)
         endTime = details.endTime.map(Self.canonicalTime)
+        // off the saved start, not the draft. a past date picked mid-edit shoudnt lock the form
+        hasStarted = ScheduleDateRules.isStartInPast(startDate: startDate, startTime: startTime)
 
         // Holidays — map the fetched rows, then normalize through the generator so ids
         // and row order always line up with the schedule range.

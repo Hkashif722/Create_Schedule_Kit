@@ -70,7 +70,7 @@ private extension ScheduleBasicDetailsView {
             icon: "calendar",
             iconColor: .green,
             title: "Dates & times",
-            subtitle: "When the schedule runs"
+            subtitle: viewModel.datesSubtitle
         ) {
             VStack(alignment: .leading, spacing: 18) {
                 dateRow
@@ -268,6 +268,7 @@ private extension ScheduleBasicDetailsView {
                 title: "Start date",
                 placeHolder: "Select start date",
                 disabledWeekdays: ScheduleDateRules.nonWorkingWeekdays,
+                isEnabled: viewModel.datesEnabled,
                 initialDateString: viewModel.startDateString,
                 onDateSelected: { viewModel.didSelectStartDate($0) }
             )
@@ -292,6 +293,7 @@ private extension ScheduleBasicDetailsView {
                 router: router,
                 title: "Start time",
                 timeFormat: ScheduleDateRules.displayTimeFormat,
+                isEnabled: viewModel.datesEnabled,
                 initialTimeString: viewModel.startTimeDisplay,
                 onTimeSelected: { viewModel.didSelectStartTime($0) }
             )
@@ -299,6 +301,7 @@ private extension ScheduleBasicDetailsView {
                 router: router,
                 title: "End time",
                 timeFormat: ScheduleDateRules.displayTimeFormat,
+                isEnabled: viewModel.datesEnabled,
                 initialTimeString: viewModel.endTimeDisplay,
                 onTimeSelected: { viewModel.didSelectEndTime($0) }
             )

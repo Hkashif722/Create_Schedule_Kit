@@ -148,7 +148,8 @@ extension ScheduleBasicDetailsViewModel {
             && selectedCredential != nil
     }
 
-    var webinarOptions: [WebinarType] { WebinarType.allCases }
+    // web doesnt offer goto. enum case stays for old schedules that have it
+    var webinarOptions: [WebinarType] { WebinarType.allCases.filter { $0 != .gotoMeeting } }
 
     // Read-only category rows shown in edit mode (from the locked module).
     var categoryText: String { selectedModule?.category ?? "" }
@@ -197,8 +198,15 @@ extension ScheduleBasicDetailsViewModel {
     var registrationMinimum: Date? { startDate.map { ScheduleDateRules.registrationWindow(forStart: $0).min } }
     var registrationMaximum: Date? { startDate.map { ScheduleDateRules.registrationWindow(forStart: $0).max } }
 
-    var datesEnabled: Bool { true }
-    var endAndRegEnabled: Bool { startDate != nil }
+    // same as web edit form, dates & times lock once it starts, rest stays editable
+    var datesEnabled: Bool { !(isEditMode && draft.hasStarted) }
+    var endAndRegEnabled: Bool { datesEnabled && startDate != nil }
+
+    var datesSubtitle: String {
+        datesEnabled
+            ? "When the schedule runs"
+            : "Session has started, so dates and times can't be changed"
+    }
 
     /// Holidays only make sense when the range has a day between its locked start and end.
     var canSetHolidays: Bool { ScheduleDateRules.hasMarkableHolidays(start: startDate, end: endDate) }

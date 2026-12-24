@@ -294,6 +294,7 @@ final class ScheduleDraft {
     var registrationEndDate: Date?
     var startTime: String?
     var endTime: String?
+    var hasStarted = false
     var holidays: [HolidayDay] = []
 
     // Step 2 — Logistics

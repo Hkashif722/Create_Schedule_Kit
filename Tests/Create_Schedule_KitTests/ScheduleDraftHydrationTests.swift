@@ -62,6 +62,17 @@ import SwiftUIUtilities
         #expect(draft.registrationEndDate == day("2026-08-04"))
     }
 
+    @Test func aPastStartHydratesAsStarted() throws {
+        #expect(try hydratedDraft().hasStarted)
+    }
+
+    @Test func aFutureStartHydratesAsNotStarted() throws {
+        let json = EditScheduleFixtures.detailsJSON.replacingOccurrences(of: "2026-08-04", with: "2099-08-04")
+        let draft = ScheduleDraft()
+        draft.apply(details: try decodeDetails(json), modules: [], timezones: [])
+        #expect(draft.hasStarted == false)
+    }
+
     @Test func moduleResolvesFromFetchedListWhenPresent() throws {
         let listed = ScheduleBasicDetailsDataModel.ModuleItem(
             id: 46111, title: "19372_Schedule Creation", type: "classroom",

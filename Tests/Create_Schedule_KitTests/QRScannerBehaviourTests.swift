@@ -181,7 +181,7 @@ import Testing
     @Test func aProfileQRSurvivesTheRoundTripAndStillDecodes() throws {
         // The payload the trainer actually scans, as a picked image.
         struct Profile: Encodable {
-            let Id = "11998"
+            let Id = 11998
             let UserId = "sunny"
             let UserName = "Sunny Rasal"
             let UserEmail = "ENC_EMAIL=="
