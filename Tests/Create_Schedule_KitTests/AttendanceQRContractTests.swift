@@ -18,12 +18,19 @@ import NetworkService
 
     // MARK: - Reading a profile QR
 
-    /// A learner's profile QR as it actually reaches the scanner. The generator writes the
-    /// profile fields raw, and the server encrypts two of them: `UserId` and `UserEmail`
-    /// arrive AES-encrypted, `Id` and `UserName` are plain.
+    /// A learner's profile QR as the main app draws it. `Id` is a number there.
     private static let profileQRJSON = """
-    {"Id":11998,"UserId":"INISu97c5utzCRj1Jkpsiw==","UserName":"Sunny Rasal","UserEmail":"ENC_EMAIL=="}
+    {"Id":11998,"UserId":"sunny","UserName":"Sunny Rasal","UserEmail":"sunny@enthral.com"}
     """
+
+    @Test func aProfileQRDecodesTheLearner() throws {
+        let payload = try #require(QR.ProfileQRPayload.decode(Self.profileQRJSON))
+
+        #expect(payload.userId == "sunny")
+        #expect(payload.userName == "Sunny Rasal")
+        #expect(payload.userEmail == "sunny@enthral.com")
+        #expect(payload.displayName == "Sunny Rasal")
+    }
 
     @Test(arguments: [#""11998""#, "11998", "null"])
     func theIdTypeNeverBlocksAScan(_ id: String) throws {
@@ -31,26 +38,15 @@ import NetworkService
         #expect(payload.userId == "sunny")
     }
 
-    @Test func aProfileQRDecodesTheLearner() throws {
-        let payload = try #require(QR.ProfileQRPayload.decode(Self.profileQRJSON))
-
-        #expect(payload.userId == "INISu97c5utzCRj1Jkpsiw==")
-        #expect(payload.userName == "Sunny Rasal")
-        #expect(payload.userEmail == "ENC_EMAIL==")
-        #expect(payload.displayName == "Sunny Rasal")
-    }
-
-    /// `userId` is encrypted, so it must never be shown raw when the QR carries no name —
-    /// the confirm popup would read as base64 gibberish.
-    @Test func anEncryptedIdIsNeverShownAsTheDisplayName() throws {
-        let payload = try #require(QR.ProfileQRPayload.decode(#"{"UserId":"INISu97c5utzCRj1Jkpsiw=="}"#))
-        #expect(payload.displayName != payload.userId)
+    @Test func aQRWithoutANameShowsTheUserId() throws {
+        let payload = try #require(QR.ProfileQRPayload.decode(#"{"UserId":"sunny"}"#))
+        #expect(payload.displayName == "sunny")
     }
 
     @Test func theUserIdStaysAStringAndIsNotCoercedToAnInt() throws {
-        // It travels as `EUserID`, which the server reads as an encrypted string.
+        // It travels as `EUserID`, which the server reads as a string.
         let payload = try #require(QR.ProfileQRPayload.decode(Self.profileQRJSON))
-        #expect(payload.userId == "INISu97c5utzCRj1Jkpsiw==")
+        #expect(payload.userId == "sunny")
     }
 
     @Test(arguments: [
@@ -131,24 +127,19 @@ import NetworkService
         #expect(object["UserId"] as? Int == 0)
     }
 
-    /// The QR's id is already encrypted and the endpoint expects it exactly as scanned.
-    /// Encrypting it again, or decrypting it to a login id, resolves to nobody — which the
-    /// server reports as "User is not nominated for the schedule".
-    @Test func theEncryptedIdReachesEUserIDUntouched() throws {
+    /// The endpoint expects the QR's id exactly as scanned. Anything else resolves to nobody,
+    /// which the server reports as "User is not nominated for the schedule".
+    @Test func theScannedIdReachesEUserIDUntouched() throws {
         let payload = try #require(QR.ProfileQRPayload.decode(Self.profileQRJSON))
         let object = try encodeToObject(markItem(eUserID: payload.userId))
 
-        #expect(object["EUserID"] as? String == "INISu97c5utzCRj1Jkpsiw==")
+        #expect(object["EUserID"] as? String == "sunny")
         #expect(object["UserId"] as? Int == 0)
     }
 
-    /// Same rule as `EUserID`: encrypted at source, passed through untouched. Decrypting
-    /// it here — or encrypting an already-encrypted value again — sends a number the
-    /// server cannot read.
     @Test func theMobileNumberIsCarriedVerbatim() throws {
-        let encrypted = "z/EkAs6KrAw0TFsUNW0/Zw=="
-        let object = try encodeToObject(markItem(mobileNumber: encrypted))
-        #expect(object["MobileNumber"] as? String == encrypted)
+        let object = try encodeToObject(markItem(mobileNumber: "6536378964"))
+        #expect(object["MobileNumber"] as? String == "6536378964")
     }
 
     @Test func courseIdIsAnIntNotAnArray() throws {
@@ -181,7 +172,7 @@ import NetworkService
     // MARK: - Route by role
 
     @Test func aTrainerOrAdminMarksOnTheBareControllerPath() {
-        #expect(QR.AdminMarkAttendanceRequest().path == "/api/v1/ILTTrainingAttendance")
+        #expect(QR.AdminMarkAttendanceRequest().path == "/api/v1/ILTTrainingAttendance/V2")
         #expect(QR.AdminMarkAttendanceRequest().method == .post)
     }
 

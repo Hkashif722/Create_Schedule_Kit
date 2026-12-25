@@ -16,10 +16,8 @@ import Testing
 @Suite struct CancelSchedulePayloadTests {
 
     init() {
-        // Encrypting the schedule id reads the shared utility environment.
         SwiftUtilityEnvironment.configure(
             SwiftUtilityConfig(
-                encryptionDecryptionKey: "preview-key",
                 isBlobEnabled: true,
                 orgCode: "preview",
                 configurableDate: "dd-MM-yyyy",
@@ -42,7 +40,7 @@ import Testing
     @Test func cancellationRouteMatchesTheDocumentedEndpoint() {
         let request = CancelScheduleDataModel.CancellationScheduleRequest()
 
-        #expect(request.path == "/api/v1/ILTSchedule/CancellationSchedule")
+        #expect(request.path == "/api/v1/ILTSchedule/CancellationSchedule1")
         #expect(request.method == .post)
         #expect(request.headers == nil)
     }
@@ -68,32 +66,14 @@ import Testing
         #expect(object["reason"] as? String == "Venue unavailable")
     }
 
-    /// `CancellationSchedule` wants the AES-encrypted id; the list only carries the number,
-    /// so the view model encrypts it on the way out.
     @MainActor
-    @Test func scheduleIDIsSentEncrypted() throws {
+    @Test func scheduleIDIsSentPlain() throws {
         let viewModel = Self.cancelViewModel()
         viewModel.reason = "Venue unavailable"
 
         let object = try encodeToObject(viewModel.cancelPayload)
-        let sent = try #require(object["scheduleID"] as? String)
 
-        #expect(sent != "4127")
-        #expect(sent == EncryptDecryptUtility.shared.newEncryptValueString(valueStr: "4127"))
-        #expect(EncryptDecryptUtility.shared.newDecryptString(responseStr: sent) == "4127")
-    }
-
-    /// The encrypted id is an opaque base64 string — it must survive encoding byte for byte,
-    /// including the `==` padding, and must not be re-encoded or escaped.
-    @Test func encryptedScheduleIDIsPassedThroughVerbatim() throws {
-        let encrypted = "anJbdxE14AVKZkxIZabyHQ=="
-        let payload = CancelScheduleDataModel.CancelPayload(scheduleID: encrypted, reason: "cancel")
-        let object = try encodeToObject(payload)
-
-        #expect(object["scheduleID"] as? String == encrypted)
-
-        let raw = try #require(String(data: try JSONEncoder().encode(payload), encoding: .utf8))
-        #expect(raw.contains("anJbdxE14AVKZkxIZabyHQ=="))
+        #expect(object["scheduleID"] as? String == "4127")
     }
 
     /// The reason is trimmed on the way into the body, matching the validation that gates submit.

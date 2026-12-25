@@ -2,7 +2,7 @@
 //  CreateTrainerTests.swift
 //  Create_Schedule_KitTests
 //
-//  Covers the External-trainer creation path from Step 2: form gating, the `User/Exist`
+//  Covers the External-trainer creation path from Step 2: form gating, the `User/ExistV2`
 //  verdict, the `POST user` body, and the created account's mapping onto a Trainer.
 //
 
@@ -16,11 +16,8 @@ import SwiftUIUtilities
     typealias DM = CreateTrainerDataModel
 
     init() {
-        // The trainer-id encrypt path reads the shared utility environment, which must be
-        // configured before use (matches the views' preview setup).
         SwiftUtilityEnvironment.configure(
             SwiftUtilityConfig(
-                encryptionDecryptionKey: "preview-key",
                 isBlobEnabled: true,
                 orgCode: "preview",
                 configurableDate: "dd-MM-yyyy",
@@ -120,25 +117,8 @@ import SwiftUIUtilities
     // MARK: - Existence check
 
     @Test func theRouteMatchesTheDocumentedEndpoint() {
-        #expect(DM.UserExistRequest().path == "/api/v1/User/Exist")
+        #expect(DM.UserExistRequest().path == "/api/v1/User/ExistV2")
         #expect(DM.CreateUserRequest().path == "/api/v1/user")
-    }
-
-    @Test func bothLookupFieldsAreEncrypted() throws {
-        let payload = DM.UserExistRequest.Payload(
-            searchByColumn: EncryptDecryptUtility.shared.newEncryptValueString(
-                valueStr: DM.UserExistRequest.mobileColumn
-            ),
-            searchText: EncryptDecryptUtility.shared.newEncryptValueString(valueStr: "9898789879")
-        )
-        #expect(payload.searchByColumn != DM.UserExistRequest.mobileColumn)
-        #expect(payload.searchText != "9898789879")
-        #expect(
-            EncryptDecryptUtility.shared.newDecryptString(responseStr: payload.searchByColumn) == "mobile"
-        )
-        #expect(
-            EncryptDecryptUtility.shared.newDecryptString(responseStr: payload.searchText) == "9898789879"
-        )
     }
 
     @Test func theObservedNotFoundResponseMeansTheMobileIsFree() throws {
@@ -251,9 +231,9 @@ import SwiftUIUtilities
         {
           "id": 12194,
           "userName": "ketone",
-          "emailId": "UIvS5eftnEzhVXkHVNoskFGOBoEePlLHuOMc15702Fw=",
-          "userId": "1s8JCQPnfBju51UQciJE8g==",
-          "mobileNumber": "1s8JCQPnfBju51UQciJE8g==",
+          "emailId": "ketone@gmail.com",
+          "userId": "9898789879",
+          "mobileNumber": "9898789879",
           "userType": "External",
           "userSubType": "externalTrainer"
         }
@@ -261,15 +241,13 @@ import SwiftUIUtilities
         return try JSONDecoder().decode(DM.CreateUserResponse.self, from: Data(json.utf8))
     }
 
-    /// The create-schedule payload decrypts `Trainer.id` back into `academyTrainerID`, so the
-    /// plain numeric id has to be encrypted on the way in.
-    @Test func theNumericIdIsEncryptedToMatchASearchedTrainer() throws {
+    /// The create-schedule payload turns `Trainer.id` back into `academyTrainerID`.
+    @Test func theNumericIdIsKeptAsAString() throws {
         let trainer = ScheduleLogisticsDataModel.Trainer(created: try createdResponse(), form: validForm())
-        #expect(trainer.id != "12194")
-        #expect(EncryptDecryptUtility.shared.newDecryptString(responseStr: trainer.id) == "12194")
+        #expect(trainer.id == "12194")
     }
 
-    @Test func theEncryptedIdentityFieldsArePassedThroughUntouched() throws {
+    @Test func theIdentityFieldsArePassedThroughUntouched() throws {
         let response = try createdResponse()
         let trainer = ScheduleLogisticsDataModel.Trainer(created: response, form: validForm())
         #expect(trainer.emailId == response.emailId)

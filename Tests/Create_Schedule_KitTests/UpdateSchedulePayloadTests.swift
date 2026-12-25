@@ -12,7 +12,6 @@ import SwiftUIUtilities
     init() {
         SwiftUtilityEnvironment.configure(
             SwiftUtilityConfig(
-                encryptionDecryptionKey: "preview-key",
                 isBlobEnabled: true,
                 orgCode: "preview",
                 configurableDate: "dd-MM-yyyy",
@@ -168,7 +167,7 @@ import SwiftUIUtilities
         #expect(object["academyAgencyID"] as? Int == 28)
         #expect(object["academyAgencyName"] as? String == "Mumbai")
 
-        // Unchanged trainer echoed VERBATIM from the base (opaque encrypted email intact).
+        // Unchanged trainer echoed VERBATIM from the base (stored email intact).
         let trainerList = try #require(object["trainerList"] as? [[String: Any]])
         let trainerListDup = try #require(object["TrainerList"] as? [[String: Any]])
         #expect(trainerList.count == 1)
@@ -297,11 +296,10 @@ import SwiftUIUtilities
     @Test func newlyAddedTrainerIsBuiltFromSearchResult() throws {
         let details = try base()
         let draft = hydratedDraft(from: details)
-        // A trainer picked from the search dropdown (encrypted id the utility can't
-        // decrypt with the stub key falls back to 0 — still exercises the build path).
+        // A trainer picked from the search dropdown.
         draft.trainers.append(
-            .init(id: EncryptDecryptUtility.shared.newEncryptValueString(valueStr: "10101"),
-                  name: "Kashif", emailId: "ENC_EMAIL==", userId: nil,
+            .init(id: "10101",
+                  name: "Kashif", emailId: "kashif@enthral.com", userId: nil,
                   profilePicture: nil, mobileNumber: nil, userType: "Internal",
                   nameUserId: "Kashif (Internal)")
         )
@@ -317,8 +315,8 @@ import SwiftUIUtilities
         // New trainer built like the create payload does.
         #expect(trainers[1]["academyTrainerID"] as? Int == 10101)
         #expect(trainers[1]["academyTrainerName"] as? String == "Kashif")
-        #expect(trainers[1]["emailID"] as? String == "ENC_EMAIL==")
-        #expect(trainers[1]["trainerEmail"] as? String == "ENC_EMAIL==")
+        #expect(trainers[1]["emailID"] as? String == "kashif@enthral.com")
+        #expect(trainers[1]["trainerEmail"] as? String == "kashif@enthral.com")
         #expect(trainers[1]["nameUserId"] as? String == "Kashif (Internal)")
     }
 
@@ -492,8 +490,8 @@ import SwiftUIUtilities
         #expect((body["holidayList"] as? [[String: Any]])?.count == (sent["holidayList"] as? [[String: Any]])?.count)
     }
 
-    // web passes the server's encrypted trainerEmail straight through
-    @Test func gsuitTrainersCarryTheEncryptedEmail() throws {
+    // web passes the server's trainerEmail straight through
+    @Test func gsuitTrainersCarryTheStoredEmail() throws {
         let details = try base()
         let update = EditScheduleDataModel.UpdatePayload(base: details, draft: hydratedDraft(from: details))
 

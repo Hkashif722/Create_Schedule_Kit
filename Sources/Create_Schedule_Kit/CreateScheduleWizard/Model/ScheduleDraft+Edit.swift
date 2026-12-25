@@ -117,10 +117,8 @@ extension ScheduleDraft {
         trainerType = details.trainerType.flatMap { TrainerType(rawValue: $0.lowercased()) } ?? .internal
         trainers = (details.trainerList ?? []).compactMap { item in
             guard let trainerID = item.academyTrainerID else { return nil }
-            // The draft stores the encrypted id (as trainer search returns it); the
-            // payload builders decrypt it back — symmetric round-trip.
             return ScheduleLogisticsDataModel.Trainer(
-                id: EncryptDecryptUtility.shared.newEncryptValueString(valueStr: "\(trainerID)"),
+                id: "\(trainerID)",
                 name: item.academyTrainerName ?? "",
                 emailId: item.trainerEmail ?? item.emailID,
                 userId: nil,

@@ -43,11 +43,6 @@ public actor CreateScheduleKitAPIManager {
         config?.userMobileNumber ?? ""
     }
 
-    // no cfg yet = prod behaviour, tests lean on that
-    nonisolated internal var isEncryptionEnabled: Bool {
-        config?.isEncryptionEnabled ?? true
-    }
-
     private init() {}
 
     // Call this once from the host app
@@ -63,7 +58,6 @@ public actor CreateScheduleKitAPIManager {
 
     private func configureSwiftUIUtilityEnvironment(_ config: CreateScheduleKitConfig) {
         let modelConfiguration = SwiftUtilityConfig(
-            encryptionDecryptionKey: config.encryptionDecryptionKey,
             isBlobEnabled: config.isBlobEnabled,
             orgCode: config.orgCode,
             configurableDate: config.dateConfiguration,

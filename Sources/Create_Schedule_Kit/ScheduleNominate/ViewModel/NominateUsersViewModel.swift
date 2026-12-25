@@ -156,8 +156,8 @@ extension NominateUsersViewModel {
         let columnName = selectedColumn?.configuredColumnName ?? "UserName"
         do {
             let payload = NominateUsersDataModel.TypeAheadPayload(
-                searchByColumn: EncryptDecryptUtility.shared.newEncryptValueString(valueStr: columnName),
-                searchText: EncryptDecryptUtility.shared.newEncryptValueString(valueStr: text)
+                searchByColumn: columnName,
+                searchText: text
             )
             typeaheadResults = try await ApiService.shared.requestPostHeader(
                 type: [NominateUsersDataModel.TypeAheadResult].self,
@@ -249,18 +249,11 @@ extension NominateUsersViewModel {
 extension NominateUsersViewModel {
 
     func fetchItems(pageIndex: Int, isLoadingMore: Bool) async throws -> [User] {
-        let encrypted = try await ApiService.shared.requestPostHeader(
-            type: String.self,
+        try await ApiService.shared.requestPostHeader(
+            type: [User].self,
             model: NominateUsersDataModel.GetUsersForNominationRequest(),
             payload: usersPayload(page: pageIndex)
         )
-        
-        guard let data = encrypted.base64DecodedDataPkg,
-              let users: [User] =
-                data.decryptAndDecodeNew(as: [User].self) else {
-            throw APIError.customError(message: encrypted)
-        }
-        return users
     }
 
     func handleFetchError(_ error: Error, isLoadingMore: Bool) {
@@ -411,7 +404,7 @@ extension NominateUsersViewModel {
     }
 
     /// Insert path used when embedded in Update Attendance. Hits the bare
-    /// `ILTTrainingAttendance` endpoint rather than `NominateUser`, and deliberately does
+    /// `ILTTrainingAttendance/V2` endpoint rather than `NominateUser`, and deliberately does
     /// not call `finishFlow()` — dismissing here would pop the host Attendance screen.
     ///
     /// `IsPresent` comes from `AttendanceDataModel.isPresent(forStatusCode:)` — the status

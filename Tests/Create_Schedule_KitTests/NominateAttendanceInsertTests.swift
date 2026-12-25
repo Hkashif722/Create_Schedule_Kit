@@ -13,7 +13,6 @@ import SwiftUIUtilities
     init() {
         SwiftUtilityEnvironment.configure(
             SwiftUtilityConfig(
-                encryptionDecryptionKey: "preview-key",
                 isBlobEnabled: true,
                 orgCode: "preview",
                 configurableDate: "dd-MM-yyyy",
@@ -136,7 +135,7 @@ import SwiftUIUtilities
     @Test func insertAttendanceRouteIsTheBareControllerPath() {
         let insert = AttendanceDataModel.InsertAttendanceRequest()
 
-        #expect(insert.path == "/api/v1/ILTTrainingAttendance")
+        #expect(insert.path == "/api/v1/ILTTrainingAttendance/V2")
         #expect(insert.method == .post)
     }
 

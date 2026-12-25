@@ -118,14 +118,9 @@ extension CancelScheduleViewModel {
         )) ?? false
     }
 
-    // prod wants the AES id, uat still takes the plain one. same deal as nominee delete
-    private var encryptedScheduleID: String {
-        WireCrypto.encrypt("\(navModel.scheduleID)")
-    }
-
     var cancelPayload: CancelScheduleDataModel.CancelPayload {
         CancelScheduleDataModel.CancelPayload(
-            scheduleID: encryptedScheduleID,
+            scheduleID: "\(navModel.scheduleID)",
             reason: trimmedReason
         )
     }

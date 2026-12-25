@@ -3,7 +3,6 @@
 //  Create_Schedule_Kit
 //
 //  Endpoints + DTOs + domain types for Step 1 (Basic Details).
-//  Encrypted server fields (e.g. credential emails) are kept as opaque Strings.
 //
 
 import Foundation
@@ -77,7 +76,7 @@ struct ScheduleBasicDetailsDataModel {
 
     /// GET stored webinar credentials. Path differs per provider.
     struct CredentialRequest: EndpointModel {
-        let endpointName: String   // "GetZoomCred" / "GetTeamsCred" / "GetGsuitCred"
+        let endpointName: String   // "GetZoomCredV2" / "GetTeamsCredV2" / "GetGsuitCred"
         var path: String {
             [APIConst.courseBaseUrl, APIConst.versionAPI, APIConst.user, endpointName].joined(separator: "/")
         }
@@ -119,7 +118,6 @@ struct ScheduleBasicDetailsDataModel {
         var description: String { name }
     }
 
-    /// Stored credential. `teamsEmail` / `password` may be AES-encrypted opaque strings.
     struct Credential: Codable, DropDownMenuProtocolPkg {
         let id: Int?
         let teamsEmail: String?
@@ -136,7 +134,7 @@ struct ScheduleBasicDetailsDataModel {
 
 // MARK: - Credential decoding
 //
-// The credential endpoints are one-per-provider (`GetTeamsCred` / `GetZoomCred` /
+// The credential endpoints are one-per-provider (`GetTeamsCredV2` / `GetZoomCredV2` /
 // `GetGsuitCred`) and each response spells the account field with its own provider
 // prefix, so a fixed `teamsEmail` key only ever matched the Teams payload — the others
 // decoded to nil and the card rendered "—" with nothing for the eye button to reveal.
@@ -144,12 +142,7 @@ struct ScheduleBasicDetailsDataModel {
 // fall back to any key that reads as an email field.
 extension ScheduleBasicDetailsDataModel.Credential {
 
-    private struct AnyKey: CodingKey {
-        let stringValue: String
-        var intValue: Int? { nil }
-        init?(stringValue: String) { self.stringValue = stringValue }
-        init?(intValue: Int) { nil }
-    }
+    private typealias AnyKey = AnyCodingKey
 
     /// Known spellings first (cheapest and unambiguous), then a suffix scan so a new
     /// provider's `<provider>Email` key works without another code change.

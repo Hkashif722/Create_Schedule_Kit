@@ -3,7 +3,7 @@
 //  Create_Schedule_Kit
 //
 //  Step 1 logic: schedule code, course/module/timezone loading, delivery + webinar
-//  credentials (with reveal/decrypt), date auto-populate + range rules, holidays.
+//  credentials (with reveal), date auto-populate + range rules, holidays.
 //
 
 import Foundation
@@ -156,12 +156,11 @@ extension ScheduleBasicDetailsViewModel {
     var subCategoryText: String { selectedModule?.subCategory ?? "" }
     var subSubCategoryText: String { selectedModule?.subSubCategory ?? "" }
 
-    /// The credential identity (email) — decrypted when revealed, masked otherwise.
+    /// The credential identity (email) — shown when revealed, masked otherwise.
     var credentialDisplayValue: String {
         guard let raw = selectedCredential?.teamsEmail, !raw.isEmpty else { return "—" }
         guard isCredentialRevealed else { return String(repeating: "•", count: min(raw.count, 12)) }
-        let decrypted = EncryptDecryptUtility.shared.newDecryptString(responseStr: raw)
-        return decrypted.isEmpty ? raw : decrypted
+        return raw
     }
 
     // MARK: Meeting link
@@ -567,11 +566,11 @@ extension ScheduleBasicDetailsViewModel {
         let defaultEndPointName: String
         switch type {
         case .zoom:
-            endpointName = "GetZoomCred"
-            defaultEndPointName = "GetDefaultzoomCred"
+            endpointName = "GetZoomCredV2"
+            defaultEndPointName = "GetDefaultZoomCredV2"
 
         case .teams:
-            endpointName = "GetTeamsCred"
+            endpointName = "GetTeamsCredV2"
             defaultEndPointName = "GetDefaultTeamsCred"
 
         case .googleMeet:

@@ -190,21 +190,15 @@ extension AttendanceQRScannerViewModel {
         confirmMark(payload)
     }
 
-    /// The email is stored encrypted and decrypted for this popup only — it is never posted.
     @MainActor
     private func confirmMark(_ payload: QR.ProfileQRPayload) {
-        let decryptedEmail = payload.userEmail.map {
-            let decrypted = EncryptDecryptUtility.shared.newDecryptString(responseStr: $0)
-            return decrypted.isEmpty ? $0 : decrypted
-        }
-
         let model = CustomAlertPopupModel(
             title: "Mark Attendance",
             alertType: .none,
             content: {
                 ProfileQRConfirmContent(
                     name: payload.displayName,
-                    email: decryptedEmail,
+                    email: payload.userEmail,
                     attendanceDate: self.attendanceDateText
                 )
             },
@@ -267,8 +261,8 @@ extension AttendanceQRScannerViewModel {
             courseId: navModel.courseID,
             courseTitle: navModel.courseName,
             attendanceDate: navModel.attendanceDate.isoDayStartString,
-            // The host stores this in the clear; the endpoint wants it encrypted.
-            mobileNumber: CreateScheduleKitAPIManager.shared.getUserMobileNumber.encryptedForWire
+            mobileNumber: CreateScheduleKitAPIManager.shared.getUserMobileNumber
+                .trimmingCharacters(in: .whitespacesAndNewlines)
         )
     }
 

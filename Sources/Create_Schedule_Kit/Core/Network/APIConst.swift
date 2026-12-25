@@ -17,13 +17,6 @@ internal struct APIConst {
     static nonisolated(unsafe) var lxpBlobPath = ""
     static nonisolated(unsafe) var lxpBlobPath1 = ""
 
-    // MARK: - Env
-    static let uatHost = "uat.gogetempowered.com"
-
-    static func isUATHost(_ baseURL: String) -> Bool {
-        URL(string: baseURL)?.host?.lowercased() == uatHost
-    }
-
     // MARK: - ILTSchedule
     /// POST create-schedule (with webinar/meeting). `ILTSchedule/PostWithMeeting`.
     static let iltSchedule = "ILTSchedule"
@@ -42,7 +35,7 @@ internal struct APIConst {
     // google meet follow-up after an edit, same pair the web uses
     static let getGsuitDetailsBySchedule = "GetGsuitDetailsBySchedule"
     static let updateGsuitMeeting = "UpdateGsuitMeeting"
-    static let cancellationSchedule = "CancellationSchedule"
+    static let cancellationSchedule = "CancellationSchedule1"
     static let getNominationCountDetails = "GetNominationCountDetails"
 
     // MARK: - TrainingPlace
@@ -52,13 +45,13 @@ internal struct APIConst {
     // MARK: - User
     static let userLower = "user"   // lowercase route — do not normalize
     static let user = "User"
-    static let searchTrainer = "searchTrainer"
-    static let searchActiveInActiveUser = "searchActiveInActiveUser"
-    /// Existence check used before creating an external trainer. `User/Exist`.
-    static let exist = "Exist"
+    static let searchTrainer = "searchTrainerV2"
+    static let searchActiveInActiveUser = "searchActiveInActiveUserV2"
+    /// Existence check used before creating an external trainer. `User/ExistV2`.
+    static let exist = "ExistV2"
     static let setting = "Setting"
     static let getColumnsForAccessibilty = "GetColumnsForAccessibilty"
-    static let getTypeAhead = "GetTypeAhead"
+    static let getTypeAhead = "GetTypeAheadV2"
 
     // MARK: - TrainingNomination
     static let trainingNomination = "TrainingNomination"
@@ -66,7 +59,7 @@ internal struct APIConst {
     static let getByModuleId = "GetByModuleId"
     static let getUsersCountForNomination = "GetUsersCountForNomination"
     static let getNominateUserCount = "GetNominateUserCount"
-    static let getUsersForNominationV2 = "GetUsersForNominationV2"
+    static let getUsersForNominationV21 = "GetUsersForNominationV21"
     static let nominateUser = "NominateUser"
     static let deleteUserNomination = "DeleteUserNomination"
 
@@ -83,12 +76,13 @@ internal struct APIConst {
 
     // MARK: - ILTTrainingAttendance
     static let iltTrainingAttendance = "ILTTrainingAttendance"
+    static let v2 = "V2"
     static let getUsersForAttendance = "GetUsersForAttendance"
     static let getUsersForWaiting = "GetUsersForWaiting"
     static let getUsersCountForAttendance = "GetUsersCountForAttendance"
     static let attendanceDelete = "AttendanceDelete"
     /// The route an end user's own device marks attendance on. Admin/trainer devices post to
-    /// the bare `ILTTrainingAttendance` controller instead.
+    /// `ILTTrainingAttendance/V2` instead.
     static let updateILTTrainingAttendance = "UpdateILTTrainingAttendance"
     static let getDetailsForUserAttendance = "GetDetailsForUserAttendance"
 

@@ -12,7 +12,7 @@
 //   • ConfigurableValues/ATTDSTATUS                      → [AttendanceStatusOption]
 //   • ConfigurableParameters/GetValue/AttendanceOnCurrentDate → reuses ScheduleListDataModel.ConfigValueResponse
 //   • ConfigurableParameters/GetValue/ATTNOM_DEL         → reuses ScheduleListDataModel.ConfigValueResponse
-//   • ILTTrainingAttendance                              → NominateUsersDataModel.NominateResponse
+//   • ILTTrainingAttendance/V2                           → NominateUsersDataModel.NominateResponse
 //       body: MarkAttendanceItem (Save) | InsertItem (Nominate tab) — see those types
 //   • ILTTrainingAttendance/AttendanceDelete             → Bool              (remove a user)
 //   • ILTTrainingAttendance/GetDetailsForUserAttendance  → [UserAttendanceDetail] (row's eye button)
@@ -78,13 +78,13 @@ enum AttendanceDataModel {
         var headers: [String: String]? { nil }
     }
 
-    /// POST — insert attendance rows directly against the bare `ILTTrainingAttendance` path,
+    /// POST — insert attendance rows directly against `ILTTrainingAttendance/V2`,
     /// the single attendance-write route. Two callers share it: the Attendance screen's Save,
     /// and the Nominate tab embedded in that screen (a back-dated schedule cannot be nominated
     /// for, so the selected users are written straight into attendance instead).
     struct InsertAttendanceRequest: EndpointModel {
         var path: String {
-            [APIConst.courseBaseUrl, APIConst.versionAPI, APIConst.iltTrainingAttendance]
+            [APIConst.courseBaseUrl, APIConst.versionAPI, APIConst.iltTrainingAttendance, APIConst.v2]
                 .joined(separator: "/")
         }
         var method: HTTPMethod { .post }
@@ -165,7 +165,7 @@ enum AttendanceDataModel {
         }
     }
 
-    /// One element of the `ILTTrainingAttendance` array body **as sent by the Attendance
+    /// One element of the `ILTTrainingAttendance/V2` array body **as sent by the Attendance
     /// screen's Save** — a byte-for-byte match for the web client's save payload.
     ///
     /// Same endpoint as `InsertItem` but a different body shape, which is why the two are
@@ -225,7 +225,7 @@ enum AttendanceDataModel {
         }
     }
 
-    /// One element of the bare `ILTTrainingAttendance` array body. Casing mirrors the
+    /// One element of the `ILTTrainingAttendance/V2` array body. Casing mirrors the
     /// server sample exactly — `IsPresent` and `AttendanceDate` are PascalCase while the
     /// rest stay camelCase — and the `withdrew*` fields are empty strings, not null.
     struct InsertItem: Encodable {

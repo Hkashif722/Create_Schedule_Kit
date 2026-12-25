@@ -420,7 +420,7 @@ extension AttendanceUsersViewModel {
         }
     }
 
-    /// Saves the marked attendance to the bare `ILTTrainingAttendance` endpoint as an array of
+    /// Saves the marked attendance to the `ILTTrainingAttendance/V2` endpoint as an array of
     /// `MarkAttendanceItem`, reproducing the web client's save payload field for field.
     ///
     /// Two details are load-bearing and deliberately differ from the Nominate tab's

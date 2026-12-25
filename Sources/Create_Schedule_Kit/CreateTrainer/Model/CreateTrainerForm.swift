@@ -15,7 +15,7 @@ struct CreateTrainerForm: Equatable {
     var mobile: String = ""
 
     /// Mobile numbers are stored digits-only: the value doubles as the login id and as the
-    /// `User/Exist` search text, so a stray space or dash would miss an existing account.
+    /// `User/ExistV2` search text, so a stray space or dash would miss an existing account.
     static let mobileDigits = 10
     static let nameMinimum = 2
 

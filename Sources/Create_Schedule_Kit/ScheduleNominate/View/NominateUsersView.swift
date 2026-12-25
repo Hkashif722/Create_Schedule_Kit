@@ -206,7 +206,6 @@ private extension NominateUsersView {
     @Previewable @Environment(\.router) var router
     SwiftUtilityEnvironment.configure(
         SwiftUtilityConfig(
-            encryptionDecryptionKey: "preview-key",
             isBlobEnabled: true,
             orgCode: "preview",
             configurableDate: "dd-MM-yyyy",

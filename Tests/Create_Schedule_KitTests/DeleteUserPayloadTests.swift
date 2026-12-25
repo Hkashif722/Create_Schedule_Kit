@@ -10,10 +10,8 @@ import SwiftUIUtilities
 @Suite struct DeleteUserPayloadTests {
 
     init() {
-        // The encrypted-id fallback reads the shared utility environment.
         SwiftUtilityEnvironment.configure(
             SwiftUtilityConfig(
-                encryptionDecryptionKey: "preview-key",
                 isBlobEnabled: true,
                 orgCode: "preview",
                 configurableDate: "dd-MM-yyyy",
@@ -106,7 +104,7 @@ import SwiftUIUtilities
                 scheduleID: 3893,
                 courseId: 35038,
                 moduleId: 23050,
-                userIdEncrypted: "ZEvFYe8WFCkqdvwmYOQIaw=="
+                userId: "11892"
             )
         )
 
@@ -114,17 +112,7 @@ import SwiftUIUtilities
         #expect(object["scheduleID"] as? Int == 3893)
         #expect(object["courseId"] as? Int == 35038)
         #expect(object["moduleId"] as? Int == 23050)
-        // The encrypted id is opaque and must survive verbatim.
-        #expect(object["UserIdEncrypted"] as? String == "ZEvFYe8WFCkqdvwmYOQIaw==")
-    }
-
-    @Test func encryptedUserIdIsBuiltFromTheNumericRowId() throws {
-        // The list returns `userId` as a plain login name ("anu"), so the encrypted value
-        // sent to DeleteUserNomination is derived from the numeric row id instead.
-        let encrypted = EncryptDecryptUtility.shared.newEncryptValueString(valueStr: "11892")
-        #expect(!encrypted.isEmpty)
-        #expect(encrypted != "11892")
-        #expect(encrypted != "anu")
-        #expect(EncryptDecryptUtility.shared.newDecryptString(responseStr: encrypted) == "11892")
+        // Plain id, the server only kept the old key name.
+        #expect(object["UserIdEncrypted"] as? String == "11892")
     }
 }

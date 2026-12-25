@@ -5,7 +5,7 @@
 //  Endpoints + DTOs for the Cancel Schedule bottom sheet.
 //
 //   • ILTSchedule/GetNominationCountDetails/{id} → Bool   (are users already nominated?)
-//   • ILTSchedule/CancellationSchedule          → empty   (cancel with a reason)
+//   • ILTSchedule/CancellationSchedule1         → empty   (cancel with a reason)
 //
 
 import Foundation
@@ -40,7 +40,6 @@ enum CancelScheduleDataModel {
 
     // MARK: - Payload
 
-    // CancellationSchedule body. scheduleID already prepped by the vm (AES on prod, plain on uat)
     struct CancelPayload: Encodable {
         let scheduleID: String
         let reason: String
@@ -48,7 +47,7 @@ enum CancelScheduleDataModel {
 
     // MARK: - Response envelope
 
-    /// `CancellationSchedule` normally answers with an empty body, which surfaces as
+    /// `CancellationSchedule1` normally answers with an empty body, which surfaces as
     /// `APIError.noData` and is treated as success. Every field here is optional because the
     /// envelope only appears when the endpoint reports a problem on a 200 — the same
     /// `{"statusCode":400,"message":…}` shape the create/update routes use. Decoding it (rather

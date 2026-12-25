@@ -103,17 +103,12 @@ extension CreateTrainerViewModel {
         }
     }
 
-    /// `User/Exist` keyed on the mobile column. Both the column name and the number are
-    /// encrypted in-package before sending.
+    /// `User/ExistV2` keyed on the mobile column.
     private func checkUserExists() async throws -> Bool {
         typealias Request = CreateTrainerDataModel.UserExistRequest
         let payload = Request.Payload(
-            searchByColumn: EncryptDecryptUtility.shared.newEncryptValueString(
-                valueStr: Request.mobileColumn
-            ),
-            searchText: EncryptDecryptUtility.shared.newEncryptValueString(
-                valueStr: form.trimmedMobile
-            )
+            searchByColumn: Request.mobileColumn,
+            searchText: form.trimmedMobile
         )
         let response = try await ApiService.shared.requestPostHeader(
             type: CreateTrainerDataModel.UserExistResponse.self,

@@ -4,8 +4,7 @@
 //
 //  Endpoint + DTOs for the final create-schedule submit (`ILTSchedule/PostWithMeeting`).
 //  The request body uses explicit `null`s and exact (mixed-case) key names — see the manual
-//  `encode(to:)` on `Payload`. Encrypted server fields (trainer email, webinar account) are
-//  passed through untouched; the numeric trainer id is decrypted in-package.
+//  `encode(to:)` on `Payload`.
 //
 
 import Foundation
@@ -253,14 +252,13 @@ extension CreateScheduleWizardDataModel.Payload {
         let isWebinar = draft.deliveryMode == .online
 
         let trainers: [DM.TrainerDTO] = draft.trainers.map { trainer in
-            let decryptedId = EncryptDecryptUtility.shared.newDecryptString(responseStr: trainer.id)
-            return DM.TrainerDTO(
-                academyTrainerID: Int(decryptedId) ?? 0,
+            DM.TrainerDTO(
+                academyTrainerID: Int(trainer.id) ?? 0,
                 academyTrainerName: trainer.name,
                 trainerType: draft.apiTrainerType(for: trainer),
                 nameUserId: draft.apiTrainerNameUserId(for: trainer),
-                emailID: ScheduleDraft.apiTrainerEmail(trainer.emailId),
-                trainerEmail: ScheduleDraft.apiTrainerEmail(trainer.emailId)
+                emailID: trainer.emailId ?? "",
+                trainerEmail: trainer.emailId ?? ""
             )
         }
 

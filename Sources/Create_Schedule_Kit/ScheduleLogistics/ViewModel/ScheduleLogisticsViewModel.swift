@@ -2,7 +2,7 @@
 //  ScheduleLogisticsViewModel.swift
 //  Create_Schedule_Kit
 //
-//  Step 2 logic: academy + training-place typeahead, trainer search (encrypted),
+//  Step 2 logic: academy + training-place typeahead, trainer search,
 //  tags, and training-place driven auto-fill of coordinator / contact.
 //
 
@@ -255,11 +255,8 @@ extension ScheduleLogisticsViewModel {
     func didSelectCoordinator(_ user: ScheduleLogisticsDataModel.CoordinatorUser) {
         selectedCoordinator = user
         coordinatorName = user.name
-        // The searched user's mobile number arrives encrypted; the populated value
-        // stays user-editable afterwards.
-        let raw = user.mobileNumber ?? ""
-        let decrypted = EncryptDecryptUtility.shared.newDecryptString(responseStr: raw)
-        contactNumber = decrypted.isEmpty ? raw : decrypted
+        // The populated value stays user-editable afterwards.
+        contactNumber = user.mobileNumber ?? ""
     }
 
     func toggleTag(_ tag: ScheduleLogisticsDataModel.Tag) {
@@ -323,11 +320,11 @@ extension ScheduleLogisticsViewModel {
     }
 
     /// Server-side trainer typeahead. `userId` carries the typed keyword and `userType` the
-    /// selected Trainer Type; both are encrypted in-package before sending.
+    /// selected Trainer Type.
     private func searchTrainers(query: String) async {
         let payload = ScheduleLogisticsDataModel.SearchTrainerRequest.Payload(
-            userId: EncryptDecryptUtility.shared.newEncryptValueString(valueStr: query),
-            userType: EncryptDecryptUtility.shared.newEncryptValueString(valueStr: trainerType.apiValue)
+            userId: query,
+            userType: trainerType.apiValue
         )
         do {
             trainerResults = try await ApiService.shared.requestPostHeader(
@@ -340,12 +337,12 @@ extension ScheduleLogisticsViewModel {
         }
     }
 
-    /// Coordinator type-ahead (edit mode). Same encrypted contract as `searchTrainers`;
+    /// Coordinator type-ahead (edit mode). Same contract as `searchTrainers`;
     /// coordinators are always searched as Internal users.
     private func searchCoordinators(query: String) async {
         let payload = ScheduleLogisticsDataModel.SearchActiveInActiveUserRequest.Payload(
-            userId: EncryptDecryptUtility.shared.newEncryptValueString(valueStr: query),
-            userType: EncryptDecryptUtility.shared.newEncryptValueString(valueStr: TrainerType.internal.apiValue)
+            userId: query,
+            userType: TrainerType.internal.apiValue
         )
         do {
             coordinatorResults = try await ApiService.shared.requestPostHeader(

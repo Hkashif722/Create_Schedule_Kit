@@ -9,10 +9,8 @@ import SwiftUIUtilities
 @Suite struct ScheduleDraftHydrationTests {
 
     init() {
-        // Trainer-id encryption reads the shared utility environment.
         SwiftUtilityEnvironment.configure(
             SwiftUtilityConfig(
-                encryptionDecryptionKey: "preview-key",
                 isBlobEnabled: true,
                 orgCode: "preview",
                 configurableDate: "dd-MM-yyyy",
@@ -137,12 +135,9 @@ import SwiftUIUtilities
         let trainer = try #require(draft.trainers.first)
         #expect(trainer.name == "kashif")
         #expect(trainer.nameUserId == "kashif-kashif (Internal)")
-        // Encrypted email preserved verbatim.
+        // Stored email preserved verbatim.
         #expect(trainer.emailId == "kodV1wwpC1fAiTRuK2jifcKuE9h5S1AXqBAr2D1V05o=")
-        // The stored id must decrypt back to the numeric trainer id — the payload
-        // builders rely on this round-trip.
-        let decrypted = EncryptDecryptUtility.shared.newDecryptString(responseStr: trainer.id)
-        #expect(decrypted == "8973")
+        #expect(trainer.id == "8973")
     }
 
     @Test func tagsFeedbackAndCoordinatorMapFromMinimalDetails() throws {
@@ -164,13 +159,13 @@ import SwiftUIUtilities
 
     @Test func webinarScheduleMapsDeliveryAndTypeCaseInsensitively() throws {
         let json = """
-        {"id":1,"isWebinar":true,"webinarType":"Zoom","webinarAccount":"ENC_ACCOUNT=="}
+        {"id":1,"isWebinar":true,"webinarType":"Zoom","webinarAccount":"host@enthral.com"}
         """
         let draft = ScheduleDraft()
         draft.apply(details: try decodeDetails(json), modules: [], timezones: [])
 
         #expect(draft.deliveryMode == .online)
         #expect(draft.webinarType == .zoom)
-        #expect(draft.credential?.first?.teamsEmail == "ENC_ACCOUNT==")
+        #expect(draft.credential?.first?.teamsEmail == "host@enthral.com")
     }
 }

@@ -4,7 +4,7 @@
 //
 //  Pins the Attendance screen's Save payload to the web client's, field for field.
 //
-//  Save and the Nominate tab post to the same `ILTTrainingAttendance` route with different
+//  Save and the Nominate tab post to the same `ILTTrainingAttendance/V2` route with different
 //  body shapes. Sending the Nominate shape from Save made the server answer
 //  400 "Attendance for the user already exists." — the `Z`-suffixed date was read as UTC and
 //  shifted to server-local time, so it no longer matched the user's already-marked row.
@@ -185,7 +185,7 @@ import NetworkService
     @Test func saveUsesTheBareAttendanceRoute() {
         let request = AttendanceDataModel.InsertAttendanceRequest()
 
-        #expect(request.path == "/api/v1/ILTTrainingAttendance")
+        #expect(request.path == "/api/v1/ILTTrainingAttendance/V2")
         #expect(request.method == .post)
     }
 

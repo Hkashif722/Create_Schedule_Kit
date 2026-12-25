@@ -11,11 +11,8 @@ import SwiftUIUtilities
     typealias DM = CreateScheduleWizardDataModel
 
     init() {
-        // The trainer-id decrypt path reads the shared utility environment, which must be
-        // configured before use (matches the views' preview setup).
         SwiftUtilityEnvironment.configure(
             SwiftUtilityConfig(
-                encryptionDecryptionKey: "preview-key",
                 isBlobEnabled: true,
                 orgCode: "preview",
                 configurableDate: "dd-MM-yyyy",
@@ -136,12 +133,10 @@ import SwiftUIUtilities
         let draft = offlineDraft()
         draft.deliveryMode = .online
         draft.webinarType = .zoom
-        draft.credential = [.init(id: 1043, teamsEmail: "ENC_ACCOUNT==", username: nil, password: nil, isDefault: 0)]
+        draft.credential = [.init(id: 1043, teamsEmail: "host@enthral.com", username: nil, password: nil, isDefault: 0)]
         draft.feedbackModule = .init(id: "42111", title: "Feedback Report", category: "data")
         draft.trainers = [
-            // id is the value EncryptDecryptUtility would decrypt to a number; with a non-decryptable
-            // stub it falls back to 0, which still exercises the mapping shape.
-            .init(id: "8977", name: "Lms Demo ", emailId: "ENC_EMAIL==", userId: nil,
+            .init(id: "8977", name: "Lms Demo ", emailId: "lms@enthral.com", userId: nil,
                   profilePicture: nil, mobileNumber: nil, userType: "Internal",
                   nameUserId: "Lms Demo  - zivame (Internal)")
         ]
@@ -150,7 +145,7 @@ import SwiftUIUtilities
 
         #expect(object["isWebinar"] as? Bool == true)
         #expect(object["webinarType"] as? String == "zoom")
-        #expect(object["webinarAccount"] as? String == "ENC_ACCOUNT==")
+        #expect(object["webinarAccount"] as? String == "host@enthral.com")
         #expect(object["isFeedback"] as? Bool == true)
         #expect(object["feedbackId"] as? Int == 42111)
 
@@ -159,9 +154,9 @@ import SwiftUIUtilities
         #expect(trainers[0]["academyTrainerName"] as? String == "Lms Demo ")
         #expect(trainers[0]["trainerType"] as? String == "Internal")
         #expect(trainers[0]["nameUserId"] as? String == "Lms Demo  - zivame (Internal)")
-        #expect(trainers[0]["emailID"] as? String == "ENC_EMAIL==")
-        #expect(trainers[0]["trainerEmail"] as? String == "ENC_EMAIL==")
-        #expect(trainers[0]["academyTrainerID"] != nil)
+        #expect(trainers[0]["emailID"] as? String == "lms@enthral.com")
+        #expect(trainers[0]["trainerEmail"] as? String == "lms@enthral.com")
+        #expect(trainers[0]["academyTrainerID"] as? Int == 8977)
     }
 
     /// Each trainer is saved with the type it was added under. The wizard's segmented control
@@ -192,7 +187,7 @@ import SwiftUIUtilities
     }
 
     /// The web client appends each trainer's own type to `nameUserId`
-    /// ("LMS Admin - lmsadmin (Internal)") — `searchTrainer` returns the composed name
+    /// ("LMS Admin - lmsadmin (Internal)") — `searchTrainerV2` returns the composed name
     /// without it. The server echoes the string back on `GetScheduleDetailsByID`, where
     /// Schedule Details reads the badge from it, so the suffix must match the row's
     /// `trainerType` for every trainer on a mixed schedule.
@@ -236,25 +231,21 @@ import SwiftUIUtilities
         #expect(trainers.first?["nameUserId"] as? String == "kashif - kashif (Internal)")
     }
 
-    /// `searchTrainer` returns the address encrypted; the web sends it in the clear and the
-    /// server stores what it is given, so the payload decrypts it first.
-    @Test func trainerEmailIsSentDecrypted() throws {
+    @Test func trainerEmailIsSentAsReceived() throws {
         let draft = offlineDraft()
-        let encrypted = EncryptDecryptUtility.shared.newEncryptValueString(valueStr: "lmsadmin11@enthral.com")
         draft.trainers = [
-            .init(id: "1", name: "LMS Admin", emailId: encrypted, userId: nil, profilePicture: nil,
+            .init(id: "1", name: "LMS Admin", emailId: "lmsadmin11@enthral.com", userId: nil, profilePicture: nil,
                   mobileNumber: nil, userType: "Internal", nameUserId: "LMS Admin - lmsadmin")
         ]
 
         let trainers = try #require(try encodeToObject(.init(draft: draft))["TrainerList"] as? [[String: Any]])
-        #expect(encrypted != "lmsadmin11@enthral.com")
         #expect(trainers.first?["emailID"] as? String == "lmsadmin11@enthral.com")
         #expect(trainers.first?["trainerEmail"] as? String == "lmsadmin11@enthral.com")
     }
 
-    /// An address that does not decrypt is sent as-is rather than blanked, and a trainer
-    /// with no address on file still sends the empty string the body has always carried.
-    @Test func anUndecryptableOrMissingEmailIsSafe() throws {
+    /// A trainer with no address on file still sends the empty string the body has always
+    /// carried.
+    @Test func aMissingTrainerEmailIsSentEmpty() throws {
         let draft = offlineDraft()
         draft.trainers = [
             .init(id: "1", name: "Plain", emailId: "plain@enthral.com", userId: nil, profilePicture: nil,
@@ -273,7 +264,7 @@ import SwiftUIUtilities
         let draft = offlineDraft()
         draft.deliveryMode = .online
         draft.webinarType = type
-        draft.credential = [.init(id: 1043, teamsEmail: "ENC_ACCOUNT==", username: nil, password: nil, isDefault: 0)]
+        draft.credential = [.init(id: 1043, teamsEmail: "host@enthral.com", username: nil, password: nil, isDefault: 0)]
         return draft
     }
 
@@ -286,7 +277,7 @@ import SwiftUIUtilities
         let object = try encodeToObject(.init(draft: onlineDraft(.googleMeet)))
         #expect(object["webinarType"] as? String == "googlemeet")
         // The account still identifies the meeting host, as the captured body shows.
-        #expect(object["webinarAccount"] as? String == "ENC_ACCOUNT==")
+        #expect(object["webinarAccount"] as? String == "host@enthral.com")
     }
 
     @Test func teamsStaticLinkTravelsInTeamsScheduleDetails() throws {
@@ -326,35 +317,16 @@ import SwiftUIUtilities
     }
 
     /// Without a hand-entered link the account is the only thing identifying the meeting
-    /// host, so it must keep going out. `ENC_ACCOUNT==` is not decryptable, which is the
-    /// passthrough case — an account is never dropped from the body.
+    /// host, so it must keep going out.
     @Test func theWebinarAccountStillTravelsForAGeneratedMeeting() throws {
         let teams = try encodeToObject(.init(draft: onlineDraft(.teams)))
         let zoom = try encodeToObject(.init(draft: onlineDraft(.zoom)))
 
-        #expect(teams["webinarAccount"] as? String == "ENC_ACCOUNT==")
-        #expect(zoom["webinarAccount"] as? String == "ENC_ACCOUNT==")
+        #expect(teams["webinarAccount"] as? String == "host@enthral.com")
+        #expect(zoom["webinarAccount"] as? String == "host@enthral.com")
     }
 
-    /// The credential endpoints return the host address AES-encrypted; the web posts it in
-    /// the clear (`"webinarAccount": "sysadmin@enthralltech.com"`), so it is decrypted on
-    /// the way into the body.
-    @Test func theWebinarAccountIsSentDecrypted() throws {
-        let encrypted = EncryptDecryptUtility.shared.newEncryptValueString(
-            valueStr: "sysadmin@enthralltech.com"
-        )
-        #expect(encrypted != "sysadmin@enthralltech.com")   // guards the fixture itself
-
-        let draft = onlineDraft(.zoom)
-        draft.credential = [.init(id: 1043, teamsEmail: encrypted, username: nil, password: nil, isDefault: 0)]
-
-        let object = try encodeToObject(.init(draft: draft))
-
-        #expect(object["webinarAccount"] as? String == "sysadmin@enthralltech.com")
-    }
-
-    /// An address that arrives already in the clear is sent as-is, not blanked.
-    @Test func anAlreadyPlainWebinarAccountSurvives() throws {
+    @Test func theWebinarAccountIsSentAsReceived() throws {
         let draft = onlineDraft(.zoom)
         draft.credential = [.init(id: 1043, teamsEmail: "sysadmin@enthralltech.com",
                                   username: nil, password: nil, isDefault: 0)]

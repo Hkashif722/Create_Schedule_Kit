@@ -3,7 +3,6 @@
 //  Create_Schedule_Kit
 //
 //  Endpoints + DTOs + domain types for Step 2 (Logistics).
-//  Trainer fields (emailId / userId / mobileNumber / id) are encrypted opaque Strings.
 //
 
 import Foundation
@@ -47,7 +46,7 @@ struct ScheduleLogisticsDataModel {
     }
 
     /// POST trainer search (server-side typeahead). `userId` carries the search keyword and
-    /// `userType` the selected trainer type; both are encrypted in-package before sending.
+    /// `userType` the selected trainer type.
     struct SearchTrainerRequest: EndpointModel {
         var path: String {
             [APIConst.courseBaseUrl, APIConst.versionAPI, APIConst.userLower, APIConst.searchTrainer].joined(separator: "/")
@@ -63,7 +62,7 @@ struct ScheduleLogisticsDataModel {
 
     /// POST user search for the coordinator type-ahead (edit mode). Same contract as
     /// `SearchTrainerRequest`: `userId` carries the typed keyword and `userType` the
-    /// user type; both are encrypted in-package before sending.
+    /// user type.
     struct SearchActiveInActiveUserRequest: EndpointModel {
         var path: String {
             [APIConst.courseBaseUrl, APIConst.versionAPI, APIConst.userLower, APIConst.searchActiveInActiveUser]
@@ -111,12 +110,12 @@ struct ScheduleLogisticsDataModel {
     }
 
     struct Trainer: Codable, Identifiable, DropDownMenuProtocolPkg {
-        let id: String           // encrypted
+        let id: String
         let name: String
-        let emailId: String?     // encrypted
-        let userId: String?      // encrypted
+        let emailId: String?
+        let userId: String?
         let profilePicture: String?
-        let mobileNumber: String? // encrypted
+        let mobileNumber: String?
         let userType: String?
         let nameUserId: String?
 
@@ -152,16 +151,15 @@ struct ScheduleLogisticsDataModel {
         }
     }
 
-    /// User row from `searchActiveInActiveUser`. Identity and contact fields are
-    /// encrypted opaque strings; `mobileNumber` is decrypted in-package on selection.
+    /// User row from `searchActiveInActiveUserV2`.
     struct CoordinatorUser: Codable, Identifiable, DropDownMenuProtocolPkg {
-        let id: String            // encrypted
-        let dB_UserId: String?    // encrypted
+        let id: String
+        let dB_UserId: String?
         let name: String
-        let emailId: String?      // encrypted
-        let userId: String?       // encrypted
+        let emailId: String?
+        let userId: String?
         let profilePicture: String?
-        let mobileNumber: String? // encrypted
+        let mobileNumber: String?
         let userType: String?
         let nameUserId: String?
         let isDeleted: Bool?

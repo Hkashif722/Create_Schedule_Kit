@@ -49,16 +49,15 @@ import Foundation
         #expect(zones.first?.id == "India Standard Time")
     }
 
-    @Test func credentialKeepsEncryptedFieldsOpaqueAndNullUsername() throws {
+    @Test func credentialDecodesWithANullUsername() throws {
         let json = """
-        {"id":1043,"teamsEmail":"BWwD64UitjMTxa9EAEBLALDp7CQFfmGKqXmbjl9Vq/g=",
+        {"id":1043,"teamsEmail":"host@enthral.com",
          "username":null,"isDefault":0}
         """
         let cred = try decode(ScheduleBasicDetailsDataModel.Credential.self, json)
         #expect(cred.id == 1043)
         #expect(cred.username == nil)
-        // Encrypted value preserved verbatim (never decoded into structured types).
-        #expect(cred.teamsEmail == "BWwD64UitjMTxa9EAEBLALDp7CQFfmGKqXmbjl9Vq/g=")
+        #expect(cred.teamsEmail == "host@enthral.com")
     }
 
     // MARK: - Step 2
@@ -83,15 +82,15 @@ import Foundation
         #expect(places.first?.description == "pune")
     }
 
-    @Test func trainerDecodesWithEncryptedOpaqueFields() throws {
+    @Test func trainerDecodes() throws {
         let json = """
-        [{"id":"MoYJXCilEDcIVIgWBLaQug==","name":"Lms Demo ",
-          "emailId":"/0HhyvfUHHWMFTMKH7lkJNvEt0/MY+iBr74DGkFBd30=",
-          "userId":"Ozm/YG+OIGKbDwKuQvve4w==","profilePicture":"profilePicture/other/o4.png",
-          "mobileNumber":"d4YYwgIrkYKuURk4cxrgXw==","userType":"Internal","nameUserId":"Lms Demo  - zivame"}]
+        [{"id":"8977","name":"Lms Demo ",
+          "emailId":"lms@enthral.com",
+          "userId":"zivame","profilePicture":"profilePicture/other/o4.png",
+          "mobileNumber":"9898789879","userType":"Internal","nameUserId":"Lms Demo  - zivame"}]
         """
         let trainers = try decode([ScheduleLogisticsDataModel.Trainer].self, json)
-        #expect(trainers.first?.id == "MoYJXCilEDcIVIgWBLaQug==")
+        #expect(trainers.first?.id == "8977")
         #expect(trainers.first?.displayName == "Lms Demo  - zivame")
     }
 
@@ -105,20 +104,40 @@ import Foundation
         #expect(tags[1].description == "Samsung")
     }
 
-    @Test func coordinatorUserDecodesWithEncryptedOpaqueFields() throws {
+    @Test func coordinatorUserDecodes() throws {
         let json = """
-        [{"id":"5MuV9uilMng5813CFFEKlA==","dB_UserId":"sUEd6Xk0Ky8Um6HzqgcWDQ==","name":"kashif",
-          "emailId":"kodV1wwpC1fAiTRuK2jifcKuE9h5S1AXqBAr2D1V05o=","userId":"INISu97c5utzCRj1Jkpsiw==",
-          "profilePicture":"profilePicture/male/m2.png","mobileNumber":"7I9tamHII6yo/7E7wLNGnQ==",
+        [{"id":"8973","dB_UserId":"8973","name":"kashif",
+          "emailId":"kashif@enthral.com","userId":"kashif",
+          "profilePicture":"profilePicture/male/m2.png","mobileNumber":"9876543210",
           "userType":"Internal","nameUserId":null,"isDeleted":false,"areaId":null,"businessId":null,
           "locationId":null,"groupId":null,"userMasterId":8973}]
         """
         let users = try decode([ScheduleLogisticsDataModel.CoordinatorUser].self, json)
         #expect(users.first?.name == "kashif")
         #expect(users.first?.userMasterId == 8973)
-        // Encrypted values preserved verbatim.
-        #expect(users.first?.mobileNumber == "7I9tamHII6yo/7E7wLNGnQ==")
+        #expect(users.first?.mobileNumber == "9876543210")
         #expect(users.first?.description == "kashif")
+    }
+
+    @Test(arguments: [
+        #"[{"id":8973,"userId":"kashif","userName":"Kashif","emailId":"k@e.com","mobileNumber":"98","status":null}]"#,
+        #"[{"ID":8973,"UserId":"kashif","UserName":"Kashif","EmailId":"k@e.com","MobileNumber":"98","Status":null}]"#
+    ])
+    func nominationUserDecodesInEitherKeyCasing(_ json: String) throws {
+        let user = try #require(try decode([NominateUsersDataModel.NominationUser].self, json).first)
+        #expect(user.id == 8973)
+        #expect(user.userId == "kashif")
+        #expect(user.userName == "Kashif")
+        #expect(user.emailId == "k@e.com")
+        #expect(user.mobileNumber == "98")
+        #expect(user.status == nil)
+    }
+
+    @Test func theSearchAndCredentialRoutesAreThePlainOnes() {
+        #expect(NominateUsersDataModel.GetUsersForNominationRequest().path == "/api/v1/TrainingNomination/GetUsersForNominationV21")
+        #expect(APIConst.searchTrainer == "searchTrainerV2")
+        #expect(APIConst.searchActiveInActiveUser == "searchActiveInActiveUserV2")
+        #expect(APIConst.getTypeAhead == "GetTypeAheadV2")
     }
 
     // MARK: - Attendance / nominee list
@@ -145,7 +164,7 @@ import Foundation
         #expect(user.isPresent == false)
         #expect(user.overAllStatus == "Completed")
         #expect(user.attendanceStatus == nil)
-        // `userId` is a plain login name, not an encrypted value.
+        // `userId` is a login name.
         #expect(user.userId == "anu")
         #expect(user.displayName == "anu")
         #expect(user.initials == "A")
@@ -176,7 +195,7 @@ import Foundation
         #expect(details.timezone == "India Standard Time")
         #expect(details.trainerList?.count == 1)
         #expect(details.trainerList?.first?.academyTrainerID == 8973)
-        // Encrypted trainer email preserved verbatim.
+        // Stored trainer email preserved verbatim.
         #expect(details.trainerList?.first?.trainerEmail == "kodV1wwpC1fAiTRuK2jifcKuE9h5S1AXqBAr2D1V05o=")
         #expect(details.holidayList?.count == 1)
         #expect(details.holidayList?.first?.isHoliday == false)

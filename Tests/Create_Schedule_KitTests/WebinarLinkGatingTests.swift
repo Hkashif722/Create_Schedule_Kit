@@ -18,7 +18,6 @@ import Testing
     init() {
         SwiftUtilityEnvironment.configure(
             SwiftUtilityConfig(
-                encryptionDecryptionKey: "preview-key",
                 isBlobEnabled: true,
                 orgCode: "preview",
                 configurableDate: "dd-MM-yyyy",
@@ -39,7 +38,7 @@ import Testing
                              courseFee: 0, currency: "", category: nil, subCategory: nil, subSubCategory: nil)
         draft.deliveryMode = .online
         draft.webinarType = type
-        draft.credential = [.init(id: 1, teamsEmail: "ENC==", username: nil, password: nil, isDefault: 1)]
+        draft.credential = [.init(id: 1, teamsEmail: "host@enthral.com", username: nil, password: nil, isDefault: 1)]
         draft.timezone = .init(value: "India Standard Time", code: "IST", offset: 5.5, isdst: false, name: "IST")
         let day = Date()
         draft.startDate = day

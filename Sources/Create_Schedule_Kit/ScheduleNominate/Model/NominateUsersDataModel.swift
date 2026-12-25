@@ -10,9 +10,9 @@
 //                                                      (.ModulesByCourseRequest / .ModuleItem)
 //   3. TrainingNomination/GetByModuleId/{mod}/{crs} → [ModuleSchedule] → scheduleID = first.id
 //   4. TrainingNomination/GetUsersCountForNomination → Int (total user count)
-//   5. TrainingNomination/GetUsersForNominationV2    → encrypted String → [NominationUser]
+//   5. TrainingNomination/GetUsersForNominationV21   → [NominationUser]
 //   6. User/Setting/GetColumnsForAccessibilty        → [AccessibilityColumn] (search columns)
-//   7. User/GetTypeAhead                             → [TypeAheadResult] (search suggestions)
+//   7. User/GetTypeAheadV2                           → [TypeAheadResult] (search suggestions)
 //   8. TrainingNomination/NominateUser/…             → NominateResponse (submit)
 //
 
@@ -56,10 +56,10 @@ enum NominateUsersDataModel {
         var headers: [String: String]? { nil }
     }
 
-    /// POST — paginated nominatable users. Returns an encrypted `String` (decrypt → `[NominationUser]`).
+    /// POST — paginated nominatable users. Returns `[NominationUser]`.
     struct GetUsersForNominationRequest: EndpointModel {
         var path: String {
-            [APIConst.courseBaseUrl, APIConst.versionAPI, APIConst.trainingNomination, APIConst.getUsersForNominationV2]
+            [APIConst.courseBaseUrl, APIConst.versionAPI, APIConst.trainingNomination, APIConst.getUsersForNominationV21]
                 .joined(separator: "/")
         }
         var method: HTTPMethod { .post }
@@ -76,8 +76,7 @@ enum NominateUsersDataModel {
         var headers: [String: String]? { nil }
     }
 
-    /// POST — search typeahead. Both payload fields are AES-encrypted in-package.
-    /// Returns `[TypeAheadResult]`.
+    /// POST — search typeahead. Returns `[TypeAheadResult]`.
     struct GetTypeAheadRequest: EndpointModel {
         var path: String {
             [APIConst.courseBaseUrl, APIConst.versionAPI, APIConst.user, APIConst.getTypeAhead].joined(separator: "/")
@@ -118,7 +117,7 @@ enum NominateUsersDataModel {
         }
     }
 
-    /// Body for `GetTypeAhead` (step 7). Both values are encrypted before sending.
+    /// Body for `GetTypeAheadV2` (step 7).
     struct TypeAheadPayload: Encodable {
         let searchByColumn: String
         let searchText: String
@@ -140,10 +139,7 @@ enum NominateUsersDataModel {
         let scheduleCode: String?
     }
 
-    /// Step 5 — a nominatable user (decoded from the decrypted JSON array).
-    /// The decrypted payload uses PascalCase keys (`ID`, `UserId`, …), and
-    /// `decryptAndDecodeNew` decodes with a plain `JSONDecoder` (no key strategy),
-    /// so the mapping must be spelled out explicitly.
+    /// Step 5 — a nominatable user.
     struct NominationUser: Decodable, Identifiable, Equatable {
         let id: Int
         let userId: String?
@@ -153,15 +149,6 @@ enum NominateUsersDataModel {
         let status: String?
 
         var displayName: String { userName ?? userId ?? "User \(id)" }
-
-        enum CodingKeys: String, CodingKey {
-            case id = "ID"
-            case userId = "UserId"
-            case userName = "UserName"
-            case emailId = "EmailId"
-            case mobileNumber = "MobileNumber"
-            case status = "Status"
-        }
     }
 
     /// Step 6 — a search column for the "Select" dropdown.
@@ -202,5 +189,22 @@ enum NominateUsersDataModel {
         let userName: String?
         let status: String?
         let errorMessage: String?
+    }
+}
+
+extension NominateUsersDataModel.NominationUser {
+
+    // old route said ID/UserId, V21 says id/userId. take whatever shows up
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: AnyCodingKey.self)
+        guard let id = try c.decodeAnyCase(Int.self, forKey: "id") else {
+            throw DecodingError.dataCorrupted(.init(codingPath: c.codingPath, debugDescription: "user row w/o id"))
+        }
+        self.id = id
+        userId = try c.decodeAnyCase(String.self, forKey: "userId")
+        userName = try c.decodeAnyCase(String.self, forKey: "userName")
+        emailId = try c.decodeAnyCase(String.self, forKey: "emailId")
+        mobileNumber = try c.decodeAnyCase(String.self, forKey: "mobileNumber")
+        status = try c.decodeAnyCase(String.self, forKey: "status")
     }
 }

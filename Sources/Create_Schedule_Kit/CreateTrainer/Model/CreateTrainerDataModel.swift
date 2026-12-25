@@ -5,15 +5,9 @@
 //  Endpoints + DTOs for creating an external trainer on the fly from Step 2 (Logistics).
 //
 //  Two calls, in order:
-//  1. `User/Exist` — mobile-number lookup, so an existing account is never duplicated.
-//     Both payload fields are encrypted in-package.
+//  1. `User/ExistV2` — mobile-number lookup, so an existing account is never duplicated.
 //  2. `user` (lowercase route) — creates the account. The body mirrors the web client's
 //     field-for-field, including the empty strings and explicit nulls it sends.
-//
-//  The create response returns identity fields already encrypted (`userId` / `emailId` /
-//  `mobileNumber`); those are opaque strings and are passed through untouched. Only the
-//  numeric `id` arrives in the clear, and it is encrypted here so the new trainer matches
-//  the shape `searchTrainer` returns.
 //
 
 import Foundation
@@ -25,7 +19,7 @@ struct CreateTrainerDataModel {
     // MARK: - Endpoints
 
     /// POST existence check. `searchByColumn` names the column ("mobile") and `searchText`
-    /// carries the value; both are encrypted in-package before sending.
+    /// carries the value.
     struct UserExistRequest: EndpointModel {
         var path: String {
             [APIConst.courseBaseUrl, APIConst.versionAPI, APIConst.user, APIConst.exist]
@@ -39,7 +33,6 @@ struct CreateTrainerDataModel {
             let searchText: String
         }
 
-        /// Column name the lookup searches on, encrypted alongside the value.
         static let mobileColumn = "mobile"
     }
 
@@ -84,9 +77,9 @@ struct CreateTrainerDataModel {
     struct CreateUserResponse: Decodable {
         let id: Int?
         let userName: String?
-        let emailId: String?      // encrypted
-        let userId: String?       // encrypted
-        let mobileNumber: String? // encrypted
+        let emailId: String?
+        let userId: String?
+        let mobileNumber: String?
         let userType: String?
         let userSubType: String?
     }
@@ -107,7 +100,7 @@ struct CreateTrainerDataModel {
         let lastModifiedDate: String
 
         /// External trainers are always created with this role/type triple — it is what
-        /// makes the account findable by `searchTrainer` under Trainer Type "External".
+        /// makes the account findable by `searchTrainerV2` under Trainer Type "External".
         static let userRole = "ET"
         static let userType = "External"
         static let userSubType = "externalTrainer"
@@ -257,16 +250,14 @@ extension CreateTrainerDataModel.CreateUserPayload {
 
 extension ScheduleLogisticsDataModel.Trainer {
 
-    /// Maps a freshly created account onto the trainer shape `searchTrainer` returns, so a
+    /// Maps a freshly created account onto the trainer shape `searchTrainerV2` returns, so a
     /// created trainer and a searched one are interchangeable downstream.
     ///
-    /// `id` is re-encrypted from the plain numeric id because the create-schedule payload
-    /// decrypts it back to `academyTrainerID`; every other identity field already arrives
-    /// encrypted and is passed through. `nameUserId` is left nil so the chip and the payload
-    /// fall back to `name` — the server does not return a composed display string here.
+    /// `nameUserId` is left nil so the chip and the payload fall back to `name` — the server
+    /// does not return a composed display string here.
     init(created: CreateTrainerDataModel.CreateUserResponse, form: CreateTrainerForm) {
         self.init(
-            id: EncryptDecryptUtility.shared.newEncryptValueString(valueStr: "\(created.id ?? 0)"),
+            id: "\(created.id ?? 0)",
             name: created.userName ?? form.trimmedName,
             emailId: created.emailId,
             userId: created.userId,

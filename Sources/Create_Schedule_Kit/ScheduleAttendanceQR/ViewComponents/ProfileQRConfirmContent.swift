@@ -12,7 +12,7 @@ import SwiftUIUtilities
 struct ProfileQRConfirmContent: View {
 
     let name: String
-    /// Already decrypted for display. Never posted.
+    /// Never posted.
     let email: String?
     let attendanceDate: String
 

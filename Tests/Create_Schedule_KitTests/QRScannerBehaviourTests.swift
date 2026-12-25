@@ -19,7 +19,6 @@ import Testing
     init() {
         SwiftUtilityEnvironment.configure(
             SwiftUtilityConfig(
-                encryptionDecryptionKey: "preview-key",
                 isBlobEnabled: true,
                 orgCode: "preview",
                 configurableDate: "dd-MM-yyyy",
@@ -106,10 +105,9 @@ import Testing
         )
     }
 
-    /// `UserId` and `UserEmail` arrive encrypted; `Id` and `UserName` are plain.
     private func payload() throws -> AttendanceQRDataModel.ProfileQRPayload {
         try #require(AttendanceQRDataModel.ProfileQRPayload.decode(
-            #"{"Id":"11998","UserId":"INISu97c5utzCRj1Jkpsiw==","UserName":"Sunny Rasal","UserEmail":"ENC=="}"#
+            #"{"Id":"11998","UserId":"sunny","UserName":"Sunny Rasal","UserEmail":"sunny@enthral.com"}"#
         ))
     }
 
@@ -118,8 +116,8 @@ import Testing
         let day = Date(timeIntervalSince1970: 1_788_000_000)
         let item = viewModel(date: day).markItem(for: try payload())
 
-        // Straight off the QR, still encrypted — the endpoint matches the nomination on it.
-        #expect(item.eUserID == "INISu97c5utzCRj1Jkpsiw==")
+        // Straight off the QR — the endpoint matches the nomination on it.
+        #expect(item.eUserID == "sunny")
         #expect(item.scheduleId == 4307)
         #expect(item.courseId == 59258)
         #expect(item.moduleId == 46404)
@@ -131,8 +129,7 @@ import Testing
     }
 
     /// The host supplies the *scanning* user's number. It is unset in tests, and an unset
-    /// number must not stop a scan — the key goes out empty rather than as the encryption
-    /// of an empty string.
+    /// number must not stop a scan — the key goes out empty.
     @MainActor
     @Test func anUnsuppliedMobileNumberStillMarks() throws {
         let item = viewModel().markItem(for: try payload())
@@ -144,7 +141,7 @@ import Testing
     @Test func anUnconfiguredPackageMarksOnTheAdminRoute() {
         // No host role configured, so not an end user.
         let request = viewModel().markRequest()
-        #expect(request.path == "/api/v1/ILTTrainingAttendance")
+        #expect(request.path == "/api/v1/ILTTrainingAttendance/V2")
     }
 
     @MainActor
@@ -184,7 +181,7 @@ import Testing
             let Id = 11998
             let UserId = "sunny"
             let UserName = "Sunny Rasal"
-            let UserEmail = "ENC_EMAIL=="
+            let UserEmail = "sunny@enthral.com"
         }
         let image = try QRCodeImageGenerator.image(for: Profile())
 

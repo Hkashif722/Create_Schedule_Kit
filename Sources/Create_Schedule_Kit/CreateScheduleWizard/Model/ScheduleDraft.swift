@@ -185,28 +185,10 @@ extension ScheduleDraft {
         return "\(base) (\(apiTrainerType(for: trainer)))"
     }
 
-    /// `emailID` / `trainerEmail` for one trainer. `searchTrainer` returns the address
-    /// encrypted, but the web client sends it in the clear and the server stores whatever it
-    /// is given — an iOS-created schedule came back from `GetScheduleDetailsByID` with the
-    /// cipher text sitting in `trainerEmail`. A value that does not decrypt (already plain,
-    /// or encrypted under another key) is passed through rather than blanked.
-    static func apiTrainerEmail(_ raw: String?) -> String {
-        guard let raw, !raw.isEmpty else { return "" }
-        let decrypted = EncryptDecryptUtility.shared.newDecryptString(responseStr: raw)
-        return decrypted.isEmpty ? raw : decrypted
-    }
-
-    /// `webinarAccount` — the meeting host's address, in the clear.
-    ///
-    /// Same story as `apiTrainerEmail`: `GetTeamsCred` & co. hand the app an AES-encrypted
-    /// address (the reveal card decrypts it for display), while the web posts the plain
-    /// one — `"webinarAccount": "sysadmin@enthralltech.com"`. A value that does not
-    /// decrypt (already plain, or encrypted under another key) is passed through rather
-    /// than blanked, so the account is never dropped from the body.
+    /// `webinarAccount` — the meeting host's address.
     var apiWebinarAccount: String? {
-        guard let raw = credential?.first?.teamsEmail, !raw.isEmpty else { return nil }
-        let decrypted = EncryptDecryptUtility.shared.newDecryptString(responseStr: raw)
-        return decrypted.isEmpty ? raw : decrypted
+        guard let email = credential?.first?.teamsEmail, !email.isEmpty else { return nil }
+        return email
     }
 
     /// `academyAgencyId` — an id only exists for an academy picked from the directory;

@@ -48,16 +48,16 @@ enum ScheduleDetailDataModel {
 
     // MARK: - Payload
 
-    // DeleteUserNomination body. UserIdEncrypted = row's numeric id, AES on prod, plain on uat. vm does it
+    // UserIdEncrypted = row's plain numeric id. backend dropped the AES, kept the name
     struct DeleteNominationPayload: Encodable {
         let scheduleID: Int
         let courseId: Int
         let moduleId: Int
-        let userIdEncrypted: String
+        let userId: String
 
         enum CodingKeys: String, CodingKey {
             case scheduleID, courseId, moduleId
-            case userIdEncrypted = "UserIdEncrypted"
+            case userId = "UserIdEncrypted"
         }
     }
 

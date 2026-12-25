@@ -275,11 +275,6 @@ extension ScheduleDetailViewModel {
         )
     }
 
-    // prod wants the row's numeric id AES'd, uat takes it plain. list userId is a login name, useless here
-    private func encryptedUserId(for nominee: Nominee) -> String {
-        WireCrypto.encrypt("\(nominee.id)")
-    }
-
     /// Removes a nominee from the schedule. This endpoint answers with an empty body,
     /// so anything that decodes without throwing — including `noData` — counts as success.
     @MainActor
@@ -289,7 +284,7 @@ extension ScheduleDetailViewModel {
             scheduleID: schedule.id,
             courseId: schedule.courseID ?? 0,
             moduleId: schedule.moduleId ?? 0,
-            userIdEncrypted: encryptedUserId(for: nominee)
+            userId: "\(nominee.id)"
         )
         do {
             _ = try await ApiService.shared.requestPostHeader(

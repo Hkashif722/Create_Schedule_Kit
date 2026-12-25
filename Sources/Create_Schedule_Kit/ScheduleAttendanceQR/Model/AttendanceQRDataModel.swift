@@ -22,10 +22,8 @@ enum AttendanceQRDataModel {
     // MARK: - What a scanned profile QR contains
 
     /// A learner's profile QR. `userId` is a **String** on the wire and travels as `EUserID`
-    /// on the mark body — it is never coerced to an Int.
-    ///
-    /// `userEmail` arrives AES-encrypted. It is decrypted for the confirmation popup only
-    /// and never posted anywhere.
+    /// on the mark body — it is never coerced to an Int. `userEmail` is only shown in the
+    /// confirmation popup and never posted anywhere.
     struct ProfileQRPayload: Decodable, Equatable {
         // QR also has `Id`, Int or String depending on who made it. nobody reads it, dont decode it
         let userId: String
@@ -38,18 +36,12 @@ enum AttendanceQRDataModel {
             case userEmail = "UserEmail"
         }
 
-        /// `UserName` is the only plain key on the QR, so it is the only one safe to show.
-        /// `userId` is AES-encrypted at source, so falling back to it raw would put base64
-        /// in front of the trainer; it is decrypted for display, and dropped if that fails.
         var displayName: String {
             if let name = userName?.trimmingCharacters(in: .whitespacesAndNewlines),
                !name.isEmpty {
                 return name
             }
-            let decrypted = EncryptDecryptUtility.shared
-                .newDecryptString(responseStr: userId)
-                .trimmingCharacters(in: .whitespacesAndNewlines)
-            return decrypted.isEmpty ? "this learner" : decrypted
+            return userId
         }
 
         /// Decodes a scanned string, or `nil` when it is not a profile QR at all.
@@ -96,10 +88,6 @@ enum AttendanceQRDataModel {
         /// either — this matches the documented body exactly.
         var isPresent: Int = 1
         /// The scanned learner's id, exactly as it sat in the QR.
-        ///
-        /// It arrives AES-encrypted — the profile QR is built from the raw `userId` field,
-        /// which the server encrypts — and the endpoint expects it that way. Do not encrypt
-        /// it again and do not decrypt it: it is opaque here, as is `mobileNumber`.
         let eUserID: String
         /// Zero for a trainer marking someone else; the scanned learner is identified by
         /// `EUserID` alone.
@@ -115,10 +103,8 @@ enum AttendanceQRDataModel {
         /// the server read it as UTC and shift it out of the day the user picked.
         let attendanceDate: String
         var id: Int = 0
-        /// The *scanning* user's own number — not the scanned learner's — encrypted, as the
-        /// endpoint expects. The host supplies it in the clear, so `encryptedForWire` does
-        /// the work on the way in; unlike `eUserID`, which is already encrypted when it
-        /// reaches us. Empty when the host has nothing to supply; the key still goes out.
+        /// The *scanning* user's own number — not the scanned learner's. Empty when the host
+        /// has nothing to supply; the key still goes out.
         let mobileNumber: String
 
         enum CodingKeys: String, CodingKey {
@@ -235,10 +221,10 @@ enum AttendanceQRDataModel {
 
     // MARK: - Endpoints
 
-    /// POST — a trainer or admin marking someone else. The bare controller path.
+    /// POST — a trainer or admin marking someone else.
     struct AdminMarkAttendanceRequest: EndpointModel {
         var path: String {
-            [APIConst.courseBaseUrl, APIConst.versionAPI, APIConst.iltTrainingAttendance]
+            [APIConst.courseBaseUrl, APIConst.versionAPI, APIConst.iltTrainingAttendance, APIConst.v2]
                 .joined(separator: "/")
         }
         var method: HTTPMethod { .post }

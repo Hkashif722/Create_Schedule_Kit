@@ -7,7 +7,7 @@
 //  `UpdateScheduleWithMeeting` expects the fetched object echoed back with the
 //  edited fields overlaid (plus duplicated legacy keys — see `UpdatePayload`).
 //  Fields whose shape the package does not model decode as `JSONValue` and are
-//  echoed back verbatim. Encrypted server fields (trainer email) stay opaque.
+//  echoed back verbatim.
 //
 
 import Foundation
@@ -108,7 +108,7 @@ enum EditScheduleDataModel {
         let academyTrainerName: String?
         let trainerType: String?
         let emailID: String?
-        let trainerEmail: String?   // encrypted opaque — pass through, never decode
+        let trainerEmail: String?
         let nameUserId: String?
     }
 
@@ -374,9 +374,8 @@ enum EditScheduleDataModel {
         }
 
         /// Draft trainers mapped for the update body. Trainers that already exist on the
-        /// fetched schedule are echoed verbatim (preserving the opaque encrypted
-        /// `trainerEmail`); newly-added trainers are built from the search result the
-        /// same way the create payload does.
+        /// fetched schedule are echoed verbatim; newly-added trainers are built from the
+        /// search result the same way the create payload does.
         private func trainerItems() -> [TrainerItem] {
             let baseByID = Dictionary(
                 (base.trainerList ?? []).compactMap { item in
@@ -385,15 +384,14 @@ enum EditScheduleDataModel {
                 uniquingKeysWith: { first, _ in first }
             )
             return draft.trainers.map { trainer in
-                let decryptedId = EncryptDecryptUtility.shared.newDecryptString(responseStr: trainer.id)
-                let trainerID = Int(decryptedId) ?? 0
+                let trainerID = Int(trainer.id) ?? 0
                 if let existing = baseByID[trainerID] { return existing }
                 return TrainerItem(
                     academyTrainerID: trainerID,
                     academyTrainerName: trainer.name,
                     trainerType: draft.apiTrainerType(for: trainer),
-                    emailID: ScheduleDraft.apiTrainerEmail(trainer.emailId),
-                    trainerEmail: ScheduleDraft.apiTrainerEmail(trainer.emailId),
+                    emailID: trainer.emailId ?? "",
+                    trainerEmail: trainer.emailId ?? "",
                     nameUserId: draft.apiTrainerNameUserId(for: trainer)
                 )
             }
@@ -471,7 +469,7 @@ extension EditScheduleDataModel {
         }
 
         /// Same values the schedule update just sent, plus the meet row's account + event id.
-        /// Trainer emails go as-is (server-encrypted), like the web's `emailIds`.
+        /// Trainer emails go as-is `emailIds`.
         init(update: UpdatePayload, meet: JSONValue) {
             let base = update.base
             scheduleID = base.id
