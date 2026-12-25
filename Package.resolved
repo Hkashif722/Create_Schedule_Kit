@@ -5,8 +5,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/Hkashif722/AssessmenyKitPackage.git",
       "state" : {
-        "branch" : "wcag_changes",
-        "revision" : "f63c6ffba00874e59851643374df9f706e16a639"
+        "branch" : "wcag_changes_aes_removal",
+        "revision" : "cc467555c7f98ce3bf412fd8cf1754965561c801"
       }
     },
     {
@@ -68,8 +68,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/Hkashif722/SwiftUIUtility",
       "state" : {
-        "branch" : "update",
-        "revision" : "e8a0f54265e3c4279c2c4debe8923fcb09f2036a"
+        "branch" : "update_aes_removal",
+        "revision" : "a32f999f0eabb40cd616918c1945a2f38f390650"
       }
     }
   ],

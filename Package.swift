@@ -22,7 +22,7 @@ let package = Package(
         ),
         .package(
             url: "https://github.com/Hkashif722/SwiftUIUtility",
-            branch: "update"
+            branch: "update_aes_removal"
         ),
         .package(
             url: "https://github.com/Hkashif722/PopoverUtility.git",
@@ -31,7 +31,7 @@ let package = Package(
         // same branch IOS-OGT_Package pins. two branches of one pkg = spm wont resolve the app
         .package(
             url: "https://github.com/Hkashif722/AssessmenyKitPackage.git",
-            branch: "wcag_changes"
+            branch: "wcag_changes_aes_removal"
         )
     ],
     targets: [
